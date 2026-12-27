@@ -1,0 +1,17 @@
+`engine.sample(now, size?)` 按秒采样指定时刻，返回投影后的 `Frame`。传入显示边长可在姿态合成后校正眼形。
+
+<Snippet name="frame" />
+
+## Frame [#frame]
+
+| 字段      | 类型          | 内容                                                 |
+| --------- | ------------- | ---------------------------------------------------- |
+| transform | Transform     | x、y、scaleX、scaleY、顺时针弧度 roll                |
+| body      | Silhouette    | 从 x 轴正方向开始，顺时针排列的 512 个半径           |
+| eyes      | RenderedEye[] | 投影轮廓点、中心坐标 x 和 y、matrix、width 和 height |
+
+## 坐标变换 [#coordinates]
+
+以画布中心为原点，每单位对应画布短边除以 3.05 的像素数。对身体和双眼使用同一组 `transform`，依次设置平移、旋转和缩放。
+
+直接连接眼睛轮廓点即可，无需再次应用眼部矩阵。`Point` 包含 x 与 y。轮廓没有足够空间容纳眼睛时，眼睛列表为空。

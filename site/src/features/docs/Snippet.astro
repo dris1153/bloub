@@ -1,0 +1,38 @@
+---
+import { Code } from "astro:components";
+
+import { CodeBlock, SnippetTabs } from "@/components/code";
+import { codeThemes } from "@/constants";
+import { currentLocale } from "@/i18n";
+
+import { snippet } from "./snippets";
+import type { SnippetName } from "./snippets";
+
+interface Props {
+  name: SnippetName;
+}
+
+const { name } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const sample = snippet(name);
+const theme = { themes: codeThemes, defaultColor: false } as const;
+---
+
+{typeof sample === "string" ? (
+  <CodeBlock locale={locale}>
+    <Code code={sample} lang="js" {...theme} />
+  </CodeBlock>
+) : (
+  <SnippetTabs locale={locale} componentsOnly={!("vanilla" in sample)} client:visible>
+    {"vanilla" in sample && <Code slot="vanilla" code={sample.vanilla} lang="js" {...theme} />}
+    <Code slot="react" code={sample.react} lang="tsx" {...theme} />
+    <Code slot="vue" code={sample.vue} lang={name === "definition" ? "ts" : "vue"} {...theme} />
+    <Code
+      slot="svelte"
+      code={sample.svelte}
+      lang={name === "definition" ? "ts" : "svelte"}
+      {...theme}
+    />
+    <Code slot="solid" code={sample.solid} lang="tsx" {...theme} />
+  </SnippetTabs>
+)}

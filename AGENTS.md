@@ -1,76 +1,31 @@
-# Bloub
+# Bloub Engineering Standards
 
-Use English for filenames, code, documentation, UI labels and Git messages.
+Follow these standards when working on Bloub.
 
-## Package boundaries
+## Rules
 
-- `packages/core/src/engine/` samples animation frames. Keep it independent of frameworks,
-  the DOM and the system clock. Preserve measured constants.
-- `packages/core/src/runtime/` owns playback, scheduling and shared SVG rendering.
-  `packages/core/src/dom/` mounts and patches SVG nodes. Neither may depend on plush code.
-- `packages/plush/` owns character data, WebP sources, tinting, transitions and texture loading.
-  Each adapter ships its own `dist/plush/assets/`. Flat bundles must contain no plush code or images.
-- `@meowsora/bloub` is vanilla JavaScript. React, Vue, Solid and Svelte use the
-  `-react`, `-vue`, `-solid` and `-svelte` packages. Support browser and server rendering for
-  the flat entry and `/plush` in each package.
-- Keep framework dependencies external and vanilla framework-free. Develop against
-  current releases, but do not raise a peer range just to match. Test the minimum before changing it.
-  Keep framework lifecycle and reactivity in the adapters.
-- React and Vue render native nodes. Solid and Svelte retain the root SVG across hydration
-  and delegate its children to the DOM renderer. Vanilla owns the SVG it appends.
-- Keep the React demo and Vite configuration in `playground/`. Use public IDs as labels.
-
-## Public API and types
-
-- Keep entry points, declarations, README examples and the [reference](./docs/avatars.md) in sync.
-  Describe user-visible changes under `## Unreleased` in [CHANGELOG.md](./CHANGELOG.md).
-- Check the installed declarations when changing props, events, refs or exports. Keep required
-  fields required. In vanilla updates an omitted field keeps its value and `undefined` resets it.
-- Export shared internals only where another module needs them. Review the adapter re-exports
-  before adding to a shared entry. Check declaration output before removing a type export.
-- Build with `tsconfig.lib.json`. Use `.js` for relative imports between compiled modules.
-
-## Code style
-
-Apply these rules to new and changed code, tests, templates and examples. Leave unrelated code alone.
-
-- Start with imports, then types and interfaces, then implementation. Use `import type` for types.
-- Declare members locally. End with explicit `export { ... }` followed by `export type { ... }`.
-  Adapters may re-export a complete shared API with `export *` from a curated entry point.
-  Use `export default name` only when tooling requires it.
-- Document public declarations with JSDoc. Include units, defaults and examples where useful.
-  Use `//` for internal notes.
-- Prefer named functions for components and helpers. Use arrows for inline callbacks, lexical `this`
-  or type narrowing.
-- Always use braces and multiline bodies for `if`, `else` and loops, even for one statement.
-- Leave exactly one blank line between functions, including methods and nested functions.
-  Keep leading comments directly above their functions.
-- Separate multiline declarations and distinct steps with one blank line. Group related short declarations.
-- Write one configuration property per line. Expand nested objects even with one property.
-
-## Development and verification
-
-- Use Node.js 26 and the pnpm version in `package.json`. Run `pnpm install --frozen-lockfile`
-  at the root. Start the playground with `pnpm dev`.
-- Choose compatible stable dependencies and commit `pnpm-lock.yaml` with dependency changes.
-  The Vue consumer has a separate compiler for `vue-tsc`. Verify its templates before changing that setup.
-- Run `pnpm assets` after editing WebP files or `tools/assets.ts`.
-- Add focused regression tests beside the code that owns the behavior. Cover shared playback
-  once in core or plush. Test framework-specific behavior in its adapter. Use `tests/integration/`
-  for cross-package comparisons and `tests/consumers/` for installed packages.
-- Run `pnpm verify` after code or configuration changes. With Chrome installed, use
-  `BLOUB_BROWSER=1 pnpm verify` to include CI's browser interactions.
-  For a focused check, run `pnpm test:package vue` or replace `vue` with another adapter name.
-- Keep build output, tarballs and temporary projects out of Git. Run only `pnpm build` in
-  `prepack`. The full package check builds once, packs with scripts disabled and records the
-  verified tarballs. Publish only on explicit request. See [release steps](./CONTRIBUTING.md#prepare-a-release).
-
-## Licensing
-
-Ship the MIT `LICENSE` and preserve upstream credits and copyright notices.
-[NorbertBodziony/bloub v0.8.0](https://github.com/NorbertBodziony/bloub/tree/37daa9b63205ebbd5fba7008df150f80ba263b05)
-is the last fully MIT-licensed upstream release. Implement later plush improvements independently.
-Do not import noncommercial code or artwork.
+1. Plan names up front. Do not use `as` to rename imports or `:` to rename properties during destructuring.
+2. Declare key GLSL settings as named constants at the top of each shader. Do not hardcode their values inline.
+3. Keep GLSL free of comments.
+4. Put shared TypeScript constants in `constants.ts` and local constants at the top of their files. Add a short comment explaining each constant's purpose and units.
+5. Define shared shader constants once in TypeScript. Name the corresponding GLSL file and constant in the TypeScript comment. Use template literals to insert each value into its GLSL declaration.
+6. Use blank lines to separate functions, type declarations, and other logical sections. In HTML and JSX, separate groups of related elements with blank lines.
+7. Do not introduce circular dependencies.
+8. Write Tailwind CSS classes directly on elements. Put only essential shared styles in the CSS entry file. Never store shared class strings in variables.
+9. Bloub does not support server-side rendering (SSR).
+10. Breaking changes are allowed before the first release. Remove legacy code and do not preserve compatibility with incorrect usage.
+11. Keep all test files, including regression tests, out of the repository. Do not add testing libraries.
+12. Use JSON, TypeScript, or another suitable format for project configuration. Do not use JavaScript.
+13. Prefer tool defaults. Avoid unnecessary overrides such as setting a custom port for Vite.
+14. Use English in every file except localization files in packages that support multiple languages.
+15. Keep all text concise and self-explanatory, including comments and documentation.
+16. Review every export. Remove unused exports unless the package is intended for publication and consumers need them in its public API.
+17. Import React APIs by name and call them directly, as in `useState()`. Do not use namespace imports or calls such as `React.useState()`.
+18. Include comments in packages intended for publication. Keep all other packages free of comments.
+19. Bloub does not support accessibility features.
+20. Prefix standalone async calls with `void` to show that you intentionally ignore the returned promise.
+21. Check whether a bug stems from the architecture or code organization. If so, fix the underlying design even if that requires breaking changes. Avoid accumulating patches and compatibility workarounds.
+22. Never use corner quotation marks (`U+300C` and `U+300D`) anywhere in the repository.
 
 ## Git Branch
 

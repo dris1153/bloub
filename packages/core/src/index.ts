@@ -1,14 +1,51 @@
-export { BotEngine } from './engine/engine.js'
-export { makeBlock, defaultCycle, totalDuration, offsetOf, blockAt } from './engine/cycles.js'
-export { STATES, POSES, SEQUENCE } from './engine/states.js'
-export { SHAPES, DEFAULT_SHAPE, COLORS, DEFAULT_COLOR, inkColor } from './engine/shapes.js'
-export { EXPRESSIONS, DEFAULT_EXPRESSION, blendExpression } from './engine/expressions.js'
-export { BODY_RADIUS, HALF_VIEWBOX } from './engine/geometry.js'
-export { lookTarget, spinLook, SPIN_TIME, TURN_TIME } from './engine/gaze.js'
+export { createEngine } from "./animation/engine.js";
+export type { AvatarEngine, EngineOptions } from "./animation/engine.js";
 
-export type { RenderedEye, BotFrame, Look } from './engine/engine.js'
-export type { Block, Cycle } from './engine/cycles.js'
-export type { EyeCfg, Pose, StateId, StateDef } from './engine/states.js'
-export type { ShapeId, BotShape, ColorId, BotColor } from './engine/shapes.js'
-export type { ExpressionId, BotExpression } from './engine/expressions.js'
-export type { GazeScript, Aim } from './engine/gaze.js'
+export { COLORS, DEFAULT_COLOR, defineColor } from "./catalog/colors.js";
+export type {
+  ColorId,
+  PaletteColor,
+  Theme,
+  ColorValue,
+  ColorOptions,
+  CustomColor,
+} from "./catalog/colors.js";
+export {
+  DEFAULT_EXPRESSION,
+  EXPRESSIONS,
+  expressionAt,
+  defineExpression,
+} from "./catalog/expressions.js";
+export type {
+  Expression,
+  ExpressionId,
+  View,
+  ExpressionValue,
+  ExpressionOptions,
+  CustomExpression,
+  ViewValue,
+} from "./catalog/expressions.js";
+export { DEFAULT_SHAPE, SHAPES, defineShape } from "./catalog/shapes.js";
+export type { Shape, ShapeId, ShapeOptions, ShapeValue, CustomShape } from "./catalog/shapes.js";
+
+export type { AvatarColors, Rgb, Frame, Transform } from "./drawing.js";
+
+export type { EyeShape, Face, HeadGaze } from "./geometry/face.js";
+export type { ShapeGeometry } from "./geometry/shape.js";
+export type { RenderedEye } from "./geometry/projection.js";
+export type { Point, Silhouette } from "./geometry/silhouette.js";
+
+export type { ActionDirection } from "./states/define.js";
+export type { Look } from "./states/gaze.js";
+export { DEFAULT_STATE, STATES, ACTIONS } from "./states/index.js";
+export type { StateId, ActionId, ActionValue, StateValue } from "./states/index.js";
+export { defineAction, defineState } from "./states/author.js";
+export type {
+  CustomAction,
+  CustomState,
+  ActionOptions,
+  StateOptions,
+  ActionPose,
+  StatePose,
+  MotionPose,
+} from "./states/author.js";

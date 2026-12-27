@@ -1,0 +1,17 @@
+import Presets from "@/features/docs/examples/presets";
+
+选择预设颜色，再切换主题对比色板。每种形状都有默认颜色，可以用 `color` 覆盖。
+
+<Presets locale={props.locale} client:visible name="color" />
+
+## 色板 [#palette]
+
+<Catalog t={props.t} name="colors" />
+
+`ink` 随主题在黑白之间切换。使用 `#E87493` 这样的颜色时，眼色自动选取对比度较高的黑色或白色。[defineColor](/zh/docs/define-color/) 可分别覆盖眼色和深色主题配色。
+
+## 主题 [#theme]
+
+宿主指定 `light` 或 `dark`。网站的主题开关同时更新界面与示例。贴纸与点阵各自使用独立的油墨和灯光规则。
+
+<Snippet name="colors" />

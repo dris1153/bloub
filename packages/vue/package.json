@@ -1,19 +1,12 @@
 {
   "name": "@meowsora/bloub-vue",
-  "version": "3.0.0-rc.2",
-  "description": "Animated SVG avatars for Vue 3 with flat and plush styles, customizable expressions, and pointer tracking.",
+  "description": "Animated avatars for AI agents in Vue.",
   "keywords": [
-    "animation",
+    "ai-agent",
     "avatar",
-    "morphing",
-    "plush",
-    "svg",
     "vue"
   ],
-  "homepage": "https://bloub.meowsora.com/",
-  "bugs": {
-    "url": "https://github.com/meowsora/bloub/issues"
-  },
+  "homepage": "https://bloub.meowsora.com/docs/",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -26,23 +19,13 @@
   "type": "module",
   "sideEffects": false,
   "types": "./dist/index.d.ts",
-  "imports": {
-    "#textures": "./dist/plush/assets.js"
-  },
-  "exports": {
-    ".": "./dist/index.js",
-    "./plush": "./dist/plush/index.js"
-  },
-  "publishConfig": {
-    "access": "public"
-  },
+  "exports": "./dist/index.js",
   "scripts": {
-    "build": "node ../../tools/build.ts",
-    "prepack": "pnpm build"
+    "build": "tsc -b",
+    "check": "tsc --emitDeclarationOnly"
   },
   "dependencies": {
-    "@meowsora/bloub-core": "workspace:*",
-    "@meowsora/bloub-plush": "workspace:*"
+    "@meowsora/bloub-core": "workspace:*"
   },
   "devDependencies": {
     "vue": "^3.5.48"

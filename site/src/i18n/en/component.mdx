@@ -1,0 +1,9 @@
+`BloubBot` renders an animated avatar for an AI agent in React, Vue, Svelte, or Solid. It creates a transparent WebGL 2 canvas, updates the player when props change, and releases it on unmount.
+
+Pass `isThinking` from your app to switch between `think` and `idle`. Keep the component mounted when the state changes.
+
+<Snippet name="component" />
+
+Use [`AvatarOptions`](/docs/options/) to customize the avatar. Get the [component ref](/docs/props/#bindings) to [play a gesture or restart the animation](/docs/controls/).
+
+For the Vanilla example, see [`mountAvatar`](/docs/player/).

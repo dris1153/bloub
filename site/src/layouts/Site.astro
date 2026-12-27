@@ -1,0 +1,123 @@
+---
+import { getRelativeLocaleUrl } from "astro:i18n";
+import { ClientRouter } from "astro:transitions";
+
+import { docUrl } from "@/features/docs/chapters";
+
+import { Header } from "../components/header";
+import { metadata } from "../components/metadata";
+import type { Page } from "../components/metadata";
+import { currentLocale, languages } from "../i18n";
+
+import "../styles/global.css";
+
+interface Props {
+  page: Page;
+}
+
+const { page } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const t = languages[locale];
+const { title, description } = metadata(page, t);
+
+const path = page === "home" ? "/" : page === "playground" || page === "404" ? page : docUrl(page);
+const english = page === "404" ? "/404.html" : getRelativeLocaleUrl("en", path);
+const chinese = getRelativeLocaleUrl("zh", path);
+---
+
+<!doctype html>
+<html lang={locale === "zh" ? "zh-CN" : "en"} transition:animate="none">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+
+    <title>{title}</title>
+    <meta name="description" content={description} />
+
+    <meta property="og:site_name" content="Bloub" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+
+    <link rel="icon" type="image/png" href="/bloub-light.png" />
+    <link rel="alternate" hreflang="en" href={english} />
+    <link rel="alternate" hreflang="zh-CN" href={chinese} />
+
+    <ClientRouter fallback="swap" />
+
+    <script is:inline>
+      (() => {
+        function readPreference(key) {
+          try {
+            return localStorage.getItem(key);
+          } catch {
+            return null;
+          }
+        }
+
+        const theme = readPreference("bloub.theme");
+
+        if (location.pathname === "/" && readPreference("bloub.language") === "zh") {
+          location.replace("/zh/" + location.search + location.hash);
+        }
+
+        document.documentElement.classList.toggle(
+          "dark",
+          theme === "dark" || (!theme && matchMedia("(prefers-color-scheme: dark)").matches),
+        );
+      })();
+    </script>
+
+    <script>
+      import { installTheme } from "../theme";
+
+      const feedbackMs = 1600;
+
+      installTheme();
+
+      document.addEventListener("click", async (event) => {
+        const button =
+          event.target instanceof Element && event.target.closest<HTMLButtonElement>("[data-copy]");
+
+        if (!button || button.hasAttribute("data-copied")) {
+          return;
+        }
+
+        const id = button.dataset.copy;
+        const text = id
+          ? new URL("#" + id, location.href).href
+          : button.closest("[data-code-block]")?.querySelector("code")?.textContent;
+
+        if (!text) {
+          return;
+        }
+
+        try {
+          await navigator.clipboard.writeText(text);
+          button.toggleAttribute("data-copied", true);
+
+          const status = button.querySelector('[role="status"]')!;
+          status.textContent = document.body.dataset.copySuccess!;
+
+          window.setTimeout(() => {
+            button.removeAttribute("data-copied");
+            status.textContent = "";
+          }, feedbackMs);
+        } catch {
+          window.prompt(document.body.dataset.copyFailure, text);
+        }
+      });
+    </script>
+  </head>
+
+  <body data-copy-success={t.copied} data-copy-failure={t.failed}>
+    <Header
+      page={page}
+      locale={locale}
+      alternate={locale === "zh" ? english : chinese}
+      client:load
+    />
+
+    <slot />
+  </body>
+</html>

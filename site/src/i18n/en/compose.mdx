@@ -1,0 +1,11 @@
+import ComparisonDemo from "@/features/docs/examples/comparison";
+
+Compare the same state with and without a gesture. Start with a wink while thinking, then change the expression or move the trigger to a different point in the loop.
+
+<ComparisonDemo locale={props.locale} client:visible />
+
+## Reading the timeline
+
+Zero marks the trigger. Drag the slider to pause, then step by 1/60 second. Both canvases magnify engine samples using Canvas 2D. The selected size controls eye correction. Jump to the [poster frame](/docs/motion/) to inspect the gesture, or use the example below to trigger it live.
+
+The state animation continues during a gesture. Changing the state ends the gesture. See [gestures](/docs/actions/) for interruptions and repeated nods.

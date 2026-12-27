@@ -1,0 +1,21 @@
+import Presets from "@/features/docs/examples/presets";
+
+`expression` sets the resting face and affects how long gestures last. Change the view to compare the same face at several optical sizes.
+
+<Presets locale={props.locale} client:visible name="expression" />
+
+## Resting eyes
+
+| ExpressionId | Appearance                                      |
+| ------------ | ----------------------------------------------- |
+| natural      | Rounded vertical eyes with a slight upward gaze |
+| focus        | Narrow, close eyes looking down                 |
+| curious      | One eye opens wider than the other              |
+| unsure       | A tilted eye and an uncertain gaze              |
+| smile        | Two upward-curved arcs                          |
+| surprise     | Wide, round eyes                                |
+| concern      | Lowered outer corners                           |
+| firm         | Inward tilt and a steady gaze                   |
+| drowsy       | Drooping lids. Gestures still work              |
+
+With `auto`, the avatar uses the gaze of the expression. Set the direction and pointer tracking in [Gaze](/docs/gaze/) or create a face with [defineExpression](/docs/define-expression/).

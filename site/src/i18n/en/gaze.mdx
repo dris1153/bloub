@@ -1,0 +1,26 @@
+import GazeDemo from "@/features/docs/examples/gaze";
+
+`view` sets the resting direction. With `follow` enabled, move the pointer over the idle avatar and then off the canvas. Switch to Custom to try individual angles.
+
+<GazeDemo locale={props.locale} client:visible />
+
+## Resting gaze [#view]
+
+Choose a `View` preset or pass an object with one or more angles. Both forms are valid `ViewValue` inputs. Shape, [expression](/docs/expressions/) and resting gaze transition independently. Even if you update `view` every frame, the shape transition and automatic blinks stay on schedule.
+
+| view   | Direction                               |
+| ------ | --------------------------------------- |
+| auto   | Use the expression’s own gaze (default) |
+| center | Face forward                            |
+| up     | Look up and to the right                |
+| side   | Look to the left                        |
+
+## Custom angles [#angles]
+
+Use degrees. Positive `yaw` looks right, positive `pitch` looks up and positive `roll` tilts clockwise. For example, `{ yaw: -15 }` turns left and keeps the expression’s pitch and roll. States and gestures can still move the eyes.
+
+## Pointer tracking [#follow]
+
+`follow` defaults to `false`. Enable it to track a mouse or pen over the canvas. The eyes ease back on exit. Tracking requires support from the current [state](/docs/states/#behavior-cycles). Of the presets, only `idle` supports it. For a custom loop, also set `follow: true` in [defineState](/docs/define-state/).
+
+For direct engine control, use [setLook](/docs/engine/#setlook).

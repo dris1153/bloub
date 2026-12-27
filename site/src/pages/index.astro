@@ -1,0 +1,10 @@
+---
+import Home from "@/features/home";
+
+import { currentLocale } from "../i18n";
+import Site from "../layouts/Site.astro";
+---
+
+<Site page="home">
+  <Home locale={currentLocale(Astro.currentLocale)} client:load transition:persist="index" />
+</Site>

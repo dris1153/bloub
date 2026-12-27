@@ -1,0 +1,13 @@
+import Gestures from "@/features/docs/examples/gestures";
+
+Call `play(action, direction?)` on the [avatar handle](/docs/controls/) to play a gesture once over the current state animation. A new gesture replaces the previous one. During `speak`, the player ignores repeated nods until the current nod ends. Use [timed emphasis](/docs/level/#speech) for stressed words. The player ignores gestures while paused, hidden, or in the `sleep` state.
+
+<Gestures locale={props.locale} client:visible />
+
+## Gestures
+
+<Catalog t={props.t} name="actions" />
+
+The table lists base durations. [`action.durationFor(face)`](/docs/motion/#gestures) returns the duration in seconds for the face at the start of the gesture. Choose `left` or `right` for `glance`, `peek` and `shake`. Otherwise the player picks a side. A wink preserves the current gaze. Custom gestures use [defineAction](/docs/define-action/).
+
+See [Combining animations](/docs/compose/) to compare the loop with and without a gesture.

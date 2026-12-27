@@ -1,4 +1,66 @@
-export { BloubBot } from './components/BloubBot.js'
-export * from '@meowsora/bloub-core'
+export { BloubBot } from "./components/BloubBot.js";
+export {
+  defineColor,
+  defineShape,
+  defineExpression,
+  defineState,
+  defineAction,
+  COLORS,
+  DEFAULT_COLOR,
+  DEFAULT_EXPRESSION,
+  DEFAULT_SHAPE,
+  DEFAULT_STATE,
+  EXPRESSIONS,
+  SHAPES,
+  STATES,
+  ACTIONS,
+} from "@meowsora/bloub-core";
 
-export type { BloubBotProps, BloubBotRef, BotLayerContext } from './components/BloubBot.js'
+export type { BloubBotProps } from "./components/BloubBot.js";
+export type {
+  ColorValue,
+  ColorOptions,
+  CustomColor,
+  ShapeOptions,
+  ShapeValue,
+  CustomShape,
+  ExpressionOptions,
+  ExpressionValue,
+  CustomExpression,
+  ViewValue,
+  CustomAction,
+  CustomState,
+  StateOptions,
+  ActionOptions,
+  ActionValue,
+  StateValue,
+  StatePose,
+  ActionPose,
+  MotionPose,
+  ActionDirection,
+  ActionId,
+  ColorId,
+  ExpressionId,
+  ShapeId,
+  StateId,
+  Theme,
+  View,
+} from "@meowsora/bloub-core";
+export { defineMaterial, DEFAULT_MATERIAL, MATERIALS } from "@meowsora/bloub-core/player";
+export type {
+  AvatarOptions,
+  SpeechTiming,
+  MaterialValue,
+  CustomMaterial,
+  ConfiguredMaterial,
+  MaterialDefinition,
+  MaterialRenderer,
+  MaterialContext,
+  MaterialError,
+  BodyInput,
+  Paint,
+  AvatarHandle,
+  MaterialId,
+  PlushOptions,
+  RenderStatus,
+} from "@meowsora/bloub-core/player";

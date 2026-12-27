@@ -1,0 +1,22 @@
+`BloubBotProps` 在 [AvatarOptions](/zh/docs/options/) 的基础上增加了画布样式。通过框架的引用机制可以拿到 [AvatarHandle](/zh/docs/controls/)，再用 `handle.canvas` 访问实际的画布元素。
+
+## 样式与引用 [#bindings]
+
+| 框架   | CSS 类名    | `style` 的值       | 获取引用                                           |
+| ------ | ----------- | ------------------ | -------------------------------------------------- |
+| React  | `className` | 对象               | 将 `useRef` 结果传给 `ref`，读取 `bot.current`     |
+| Vue    | `class`     | 字符串、对象或数组 | 用 `useTemplateRef` 绑定模板引用，读取 `bot.value` |
+| Svelte | `class`     | 字符串             | 用 `bind:this` 绑定组件实例                        |
+| Solid  | `class`     | 字符串或对象       | 在 `ref` 回调中接收句柄                            |
+
+React 和 Solid 把 `ref` 作为组件属性。Vue 的模板引用和 Svelte 的 `bind:this` 写在组件标签上，由框架处理。
+
+在 Vue 模板中，可以通过 `@render-status` 和 `@material-error` 绑定[渲染回调](/zh/docs/options/#callbacks)。
+
+## 访问画布 [#canvas]
+
+下面的示例给画布设置类名和背景色。点击按钮后，页面会滚动到头像所在的位置。
+
+<Snippet name="props" />
+
+使用 Vanilla 时，直接给传入 [mountAvatar](/zh/docs/player/) 的画布设置类名和样式。

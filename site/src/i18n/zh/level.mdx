@@ -1,0 +1,27 @@
+import LevelDemo from "@/features/docs/examples/level";
+
+在相同音量下对比 `listen` 与 `speak`。说话时跟随音节的强弱，倾听时反应更平缓。
+
+<LevelDemo locale={props.locale} client:visible />
+
+## 接入音源 [#connecting-a-voice-source]
+
+静音时传 0，最大强度传 1。自定义姿态可读取 `p.level` 和 `p.input`。
+
+进入状态时未传入 `level`，头像会播放模拟节奏。首次传入音量后，再将 `level` 设为 `undefined`，音量会平滑降到零。要重新预览，清除音量后调用 `replay()` 或重新进入该状态。示例中的自动按钮会重新开始预览。
+
+<Snippet name="level" />
+
+## 重音点头 [#speech]
+
+在 `speak` 下可以给 `speech` 传入 `SpeechTiming`。每帧用音频播放位置更新 `time`，把重音词的时间按升序放进只读数组 `accents`。两者都从整段音频开头起算，单位为秒。
+
+只需跟随音量时，传入 `level` 即可。添加 `speech` 可以安排点头，不会改变音量响应速度。
+
+一句话告知满座，下一句推荐其他场次时，可以让 Agent 逐句选择表情。按语音合成服务返回的句子起始时间更新 `expression`，整段音频沿用同一个播放时钟和重音列表。
+
+点头跟随音频的播放速度和进度。请给首个重音留出准备时间。提前量不足时，点头会从头开始。手动动作优先，正在做动作时遇到的重音和已经错过的重音会跳过。
+
+暂停音频时，点头会停在当前位置。播放器会忽略不超过 1/30 秒的时钟回退。回退幅度更大时，重音可以重新触发。若播完后仍保持 `speak`，请在音频的 `ended` 事件中将 `speech.ended` 设为 `true`，让点头自然收尾，音量平滑降到零。
+
+<Snippet name="speech" />

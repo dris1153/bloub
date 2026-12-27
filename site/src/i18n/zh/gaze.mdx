@@ -1,0 +1,26 @@
+import GazeDemo from "@/features/docs/examples/gaze";
+
+`view` 设置基础视线。开启视线跟随后，把指针移到待机头像上，再移出画布。选择“自定义”可以逐个调整角度。
+
+<GazeDemo locale={props.locale} client:visible />
+
+## 基础视线 [#view]
+
+`ViewValue` 接受一个 `View` 预设或包含部分角度的对象。形状、[表情](/zh/docs/expressions/)和基础视线分别过渡。即使每帧更新 `view`，形状过渡和自动眨眼也会保持原有节奏。
+
+| view   | 方向                       |
+| ------ | -------------------------- |
+| auto   | 沿用表情自带的视线，默认值 |
+| center | 看向正前方                 |
+| up     | 看向右上方                 |
+| side   | 看向左侧                   |
+
+## 自定义角度 [#angles]
+
+角度单位为度。`yaw` 为正时向右看，`pitch` 为正时向上看，`roll` 为正时顺时针倾斜。例如 `{ yaw: -15 }` 让头像向左看，保留原表情的俯仰角和倾斜角。状态和动作仍能改变视线。
+
+## 视线跟随 [#follow]
+
+`follow` 默认为 `false`。开启指针跟随后，视线会跟随画布上的鼠标或笔，移出时平滑回到原方向。当前[状态](/zh/docs/states/#behavior-cycles)也要支持跟随。内置状态中只有 `idle` 支持。自定义循环还需在 [defineState](/zh/docs/define-state/) 中设置 `follow: true`。
+
+直接控制引擎时，请使用 [setLook](/zh/docs/engine/#setlook)。

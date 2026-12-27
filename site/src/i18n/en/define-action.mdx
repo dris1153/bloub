@@ -1,0 +1,30 @@
+`defineAction(options)` creates a one-shot `CustomAction`. Call `play(action, direction?)` on a [component handle](/docs/controls/) or mounted player. With [engine.play(action, now, direction?)](/docs/engine/#play), supply the start time as well. This bow leans left and returns to the current loop.
+
+<Snippet name="define-action" />
+
+## ActionOptions [#actionoptions]
+
+| Option       | Default  | Description                                                                          |
+| ------------ | -------- | ------------------------------------------------------------------------------------ |
+| duration     | Required | Positive base duration in seconds                                                    |
+| pose         | Required | Calculate the overlay at the current progress                                        |
+| handoff      | 0.2      | Blend time in seconds when interrupting motion, capped at 41% of the actual duration |
+| takeover     | 0        | Fraction of underlying body motion displaced at the peak, from 0 to 1                |
+| direction    | same     | Follow the resting gaze when choosing a side, or use `opposite` to reverse it        |
+| protectBlink | Off      | Suppress new automatic blinks for part of the gesture                                |
+| adapt        | false    | Apply the [expression’s motion multipliers](/docs/define-expression/#motion)         |
+| name         | custom   | Debugging label                                                                      |
+
+## pose [#pose]
+
+`pose(t, p)` receives progress from 0 to 1 and an `ActionPose`. Use the [shared pose tools](/docs/define-state/#pose). Return to zero displacement at both ends so the loop can continue smoothly. Keep the callback repeatable for a given sample.
+
+Omit `ground` in `p.move()` to inherit the loop’s grounding. With an explicit target, the action eases toward it and back to the loop, even when `takeover` is zero.
+
+The engine locks `p.direction` at the trigger. Left is −1 and right is 1. An explicit direction wins, then a horizontal look target, then the current gaze. The `direction` option controls the last case.
+
+## Blink protection [#protectblink]
+
+`protectBlink: { until: 0.8, tail: 0.12 }` blocks new automatic blinks until 80% of the gesture plus 0.12 seconds. Use a fraction from 0 to 1 for `until` and nonnegative seconds for `tail`. The tail defaults to zero.
+
+See [Combining animations](/docs/compose/) to follow the loop as the gesture plays.

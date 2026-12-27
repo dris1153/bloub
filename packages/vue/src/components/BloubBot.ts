@@ -1,93 +1,67 @@
-import { computed, defineComponent, getCurrentInstance } from 'vue'
-import type { PropType, SlotsType, VNodeChild } from 'vue'
-import type { Block, GazeScript, StateId } from '@meowsora/bloub-core'
-import { createPlayer, definedOptions, renderAvatar, snapshotCycle } from '@meowsora/bloub-core/runtime'
-import type { AvatarProps, BloubBotRef, BotLayerContext, InputProps } from '@meowsora/bloub-core/runtime'
-import { commonProps, svgNode, useAvatarId, usePlayer } from './runtime.js'
-import type { InputComponent } from './runtime.js'
+import { DEFAULT_SIZE, mountAvatar } from "@meowsora/bloub-core/player";
+import type { AvatarHandle, AvatarOptions, MountedAvatar } from "@meowsora/bloub-core/player";
+import { defineComponent, h, onBeforeUnmount, useTemplateRef, watchPostEffect } from "vue";
+import type { HTMLAttributes, PropType } from "vue";
 
-/** Playback and appearance of the flat Vue avatar. Use the layer slot for custom SVG. */
-type BloubBotProps = InputProps<Omit<AvatarProps, 'cut'>>
+/** Avatar options and styles applied to the canvas by Vue. */
+type BloubBotProps = AvatarOptions & Pick<HTMLAttributes, "class" | "style">;
 
-const Flat = defineComponent({
-  name: 'BloubBot',
-  props: {
-    ...commonProps,
-    paper: String,
-    playing: Boolean,
-    elapsed: Number,
-    block: Number,
-    cycle: Array as PropType<readonly Block[]>,
-    state: String as PropType<StateId>,
-    gaze: Function as PropType<GazeScript | null>,
-  },
-  emits: {
-    blockChange: (index: number) => Number.isInteger(index),
-    stateChange: (state: StateId) => typeof state === 'string',
-    elapsedChange: (seconds: number) => Number.isFinite(seconds),
-  },
-  slots: Object as SlotsType<{
-    layer: BotLayerContext
-  }>,
-  expose: ['svg', 'seek', 'renderAt'],
-  setup(props, { slots, emit }) {
-    const uid = useAvatarId()
-    const instance = getCurrentInstance()!
-    let onceFired = false
+/** Presets use string IDs. Custom definitions use objects. */
+const preset = [String, Object];
 
-    // Vue can replace listeners without updating props and keeps .once handlers after they fire.
-    function hasStateListener() {
-      const listeners = instance.vnode.props
-      return !!(listeners?.onStateChange || (!onceFired && listeners?.onStateChangeOnce))
-    }
+/** Declare every player option so only canvas attributes fall through to the DOM. */
+const options = {
+  material: preset as PropType<AvatarOptions["material"]>,
+  state: preset as PropType<AvatarOptions["state"]>,
+  level: Number as PropType<AvatarOptions["level"]>,
+  speech: Object as PropType<AvatarOptions["speech"]>,
+  size: Number as PropType<AvatarOptions["size"]>,
+  shape: preset as PropType<AvatarOptions["shape"]>,
+  expression: preset as PropType<AvatarOptions["expression"]>,
+  view: preset as PropType<AvatarOptions["view"]>,
+  theme: String as PropType<AvatarOptions["theme"]>,
+  color: preset as PropType<AvatarOptions["color"]>,
+  follow: Boolean as PropType<AvatarOptions["follow"]>,
+  paused: Boolean as PropType<AvatarOptions["paused"]>,
+  onMaterialError: Function as PropType<AvatarOptions["onMaterialError"]>,
+  onRenderStatus: Function as PropType<AvatarOptions["onRenderStatus"]>,
+} satisfies Record<keyof AvatarOptions, unknown>;
 
-    function onStateChange(state: StateId) {
-      onceFired ||= !!instance.vnode.props?.onStateChangeOnce
-      emit('stateChange', state)
-    }
+/** Render a transparent canvas and expose playback controls through a template ref. */
+const BloubBot = defineComponent({
+  name: "BloubBot",
+  props: options,
+  setup(props): AvatarHandle {
+    const element = useTemplateRef<HTMLCanvasElement>("surface");
+    let player: MountedAvatar | undefined;
 
-    const options = computed(() =>
-      definedOptions<AvatarProps>({
-        ...props,
-        cycle: snapshotCycle(props.cycle),
-        onBlockChange: (index) => emit('blockChange', index),
-        onStateChange,
-        onElapsedChange: (seconds) => emit('elapsedChange', seconds),
-      }),
-    )
+    watchPostEffect(() => {
+      if (player) {
+        player.update(props);
+      } else if (element.value) {
+        player = mountAvatar(element.value, props);
+      }
+    });
 
-    const player = createPlayer(options.value, hasStateListener)
-    const { svg, frame } = usePlayer(options, player)
+    onBeforeUnmount(() => player?.destroy());
 
     return {
-      get svg() {
-        return svg.value!
+      get canvas() {
+        return element.value!;
       },
-
-      seek: player.seek,
-      renderAt: player.renderAt,
-
-      renderSvg() {
-        return renderAvatar<VNodeChild>(
-          svgNode,
-          options.value,
-          player,
-          frame.value,
-          uid.value,
-          { ref: svg },
-          slots.layer,
-        )
+      play(action, direction) {
+        player?.play(action, direction);
       },
-    }
+      replay() {
+        player?.replay();
+      },
+    };
   },
-
   render() {
-    return this.renderSvg()
+    const side = (this.size ?? DEFAULT_SIZE) + "px";
+    return h("canvas", { ref: "surface", style: { width: side, height: side } });
   },
-})
+});
 
-/** Renders an animated SVG. Template refs expose the SVG, seek and renderAt. */
-const BloubBot: InputComponent<typeof Flat> = Flat
-
-export { BloubBot }
-export type { BloubBotProps, BloubBotRef, BotLayerContext }
+export { BloubBot };
+export type { BloubBotProps };

@@ -1,0 +1,13 @@
+import Presets from "@/features/docs/examples/presets";
+
+Choose a `ShapeId` to see the default color. The table shows the expression paired with each shape in this gallery. Omitting `expression` always selects `natural`.
+
+<Presets locale={props.locale} client:visible name="shape" />
+
+## Shape presets
+
+<Catalog t={props.t} name="shapes" />
+
+<Snippet name="shapes" />
+
+Use [defineShape](/docs/define-shape/) for a custom outline, or supply [ShapeGeometry](/docs/geometry/).

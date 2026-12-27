@@ -1,0 +1,213 @@
+# Bloub Core architecture
+
+`@meowsora/bloub-core` exposes `createEngine`, appearance presets, and motion definitions.
+Call `engine.sample(now)` with a timestamp in seconds to get a `Frame`. This entry point must
+compile and run without the DOM, a browser clock, or WebGL.
+
+`@meowsora/bloub-core/player` exposes `mountAvatar`, playback controls, and WebGL 2 materials.
+Vanilla apps call `mountAvatar` directly. The React, Vue, Svelte, and Solid packages depend
+on Core. Each `BloubBot` instance manages one canvas and releases its player on unmount.
+See the [package guide](README.md) for usage.
+
+## Dependency rules
+
+Each module in `src/` may import directly from the dependencies listed below.
+
+| Module                                                | May depend on                                                                                                                                      |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `constants`, `math`, `material`, `validation`, `warn` | No internal dependencies                                                                                                                           |
+| `geometry/`                                           | `constants`, `math`                                                                                                                                |
+| `drawing`                                             | Types from `geometry`                                                                                                                              |
+| `catalog/`                                            | `constants`, `geometry`, `drawing`, `validation`                                                                                                   |
+| `states/`                                             | `catalog`, `constants`, `geometry`, `math`, `validation`                                                                                           |
+| `animation/`                                          | `states`, `catalog`, `constants`, `geometry`, `drawing`, `math`, `validation`                                                                      |
+| `webgl/`                                              | `drawing`, `constants`, types from `geometry` and `material`                                                                                       |
+| `materials/`                                          | `drawing`, `constants`, `math`, `webgl`, `validation`, types from `material`                                                                       |
+| `player/`                                             | `animation`, `catalog`, `constants`, `drawing`, `materials`, `math`, `states`, `validation`, `warn`, `webgl`, types from `geometry` and `material` |
+| `index.ts`                                            | `animation`, `states`, `catalog`, `geometry`, `drawing`                                                                                            |
+
+- Keep the file and module graphs acyclic, including type queries, dynamic imports and re-exports.
+  Import definitions directly. Internal modules must never import a public entry point, generated
+  output or a framework adapter.
+- Within `player/`, only `sampler.ts` may import `animation/playback.ts`. The engine and renderer share
+  the types in `drawing.ts`. WebGL must have no path to `animation`, `catalog` or `states`.
+- Only consumers outside `states/` may import the state registry. Each concrete clip describes
+  its own timing and can use shared pose helpers. Clips must never import each other.
+- The player entry also re-exports `MATERIALS` from `material.ts`. This list defines
+  `MaterialId` and the display order. The default flat painter is always available.
+  `materials/index.ts` loads the other finishes on demand. Browser APIs belong in `player/`,
+  `webgl/` and material implementations.
+
+## From options to a frame
+
+1. `catalog/` resolves colors, shapes and expressions. Built-in IDs use indexed lookups.
+   Custom definitions carry their own data and style. A display name never registers an ID.
+2. `states/define.ts` wraps continuous loops and clamps one-shot gestures. State posters are
+   offsets in seconds. For gestures, `posterFor(face)` uses the same timing as `durationFor(face)`.
+3. `animation/engine.ts` validates headless input. It and `player/sampler.ts` feed resolved
+   values to `animation/playback.ts`, which blends the loop and expression before applying a
+   gesture. Each gesture keeps the direction, style and duration chosen at its trigger.
+4. `animation/snapshot.ts` blends poses and fits the result to the current silhouette once.
+   The body transform and eye projection use the same shape and clearance. Optical sizing
+   uses the final transform. A headless caller can draw the resulting `Frame` directly.
+
+The caller supplies nondecreasing times. Shape, resting gaze and expression each have their
+own transition. Changing `view` leaves the loop and blink timing intact. An outgoing loop
+keeps moving with its last voice sample during a normal fade. Each new loop starts a
+fresh envelope at the state's filter rate. The player supplies the new level. The headless
+engine keeps the last requested level. After the first input, clearing the level fades the
+loop to silence. Interruptions hold the visible stance and eye shape.
+When a state change interrupts a captured expression, the new state's entry duration
+controls the whole transition. A zero duration immediately discards the old pose.
+The captured gaze follows changes in the underlying direction, including view edits while
+paused. The current silhouette always determines the final fit.
+
+Validate movement fields at the authoring boundary. Easing weights stay in the unit interval.
+Body fitting checks that the composed stance has finite values and positive dimensions.
+Fit the outline after zoom and vertical shift. Scale it down uniformly only if translation
+cannot bring the full outline inside the canvas.
+
+The first action layers directly over a moving loop, including during a state or face
+transition. A replacement blends from the visible pose once, even when a state change
+has already captured the outgoing gesture. Grounded gestures anchor to the fitted
+bottom of the live loop. Both fits include the same pointer translation and tilt. Gestures
+inherit the loop's grounding. Numeric targets ease in and out with the gesture.
+Custom actions reach their ground target independently of body takeover.
+
+Entering a state interrupts an action. Sleep ignores new triggers. A protected interval
+skips blinks that start inside it and lets an earlier blink finish. Each loop in
+`animation/loop.ts` keeps its own history for one cycle, since blinks fit within a cycle.
+Leaving a loop cancels future protection without restarting skipped blinks.
+See [Combining animations](https://bloub.meowsora.com/docs/compose/) to compare a loop with and without a gesture.
+
+## Drawing contract
+
+`Frame` contains `transform`, `body.radii` and `eyes`. Each eye supplies a center, dimensions,
+a local basis and a projected path in body space. Apply the same transform to the body and eyes.
+All frame coordinates must be finite. Colors, time and pointer contact travel separately.
+
+- Lengths use the reference circle's radius. Positive x points right and positive y points down.
+  Gaze and eye tilt use degrees. `transform.roll` is clockwise in radians.
+- Each outline has `RADIAL_SAMPLES` (512) radii, clockwise from positive x. Each eye path has
+  at most `MAX_PATH_POINTS` (80) points. Reject invalid counts before uploading them. Use
+  `constants.ts` to supply matching GLSL capacities and `TAU`.
+- Normalize the visible and clearance profiles on the same angular grid. Reject empty,
+  negative or non-finite radii and nonpositive zoom. The resampled body must keep at least
+  one positive radius. Default `faceY` and `travel` independently. Derive clearance only
+  when `safeRadii` is absent.
+- At each projected point, compare the distance from the origin to both profiles. Apply the
+  tightest radial limit to the pair and their displacement. This keeps both eyes inside
+  concave shapes. A zero limit leaves no room to draw eyes.
+- Apply optical sizing once using `sample(now, size)` for animation or `expressionAt` for a
+  fixed face. At 80 projected CSS pixels open eyes gain 12% in both dimensions before fitting.
+  Wide lids gain proportionally more thickness. Curved lids retain their rise-to-chord ratio.
+
+## Player lifecycle
+
+`player/options.ts` validates a full replacement before the mount accepts it. Omitted values
+use defaults. Each update resolves the supplied values before reusing equivalent colors,
+faces and materials. Shape geometry and speech accent arrays are immutable inputs.
+
+`player/mount.ts` owns the pointer, observers and device connection. `scheduler.ts` shares
+one display callback across mounts. Each tick uses one scene, including its listeners.
+The mount keeps the latest eligible gesture across same-frame updates to states that
+accept actions. Replay, pause, hiding the canvas, context loss or entering a state that
+rejects gestures clears that slot. A later `play()` uses the latest requested
+options, even during a pose, draw or status callback. The current frame finishes before
+the mount applies scene changes or resets playback.
+
+`player/speech.ts` compares the host's audio clock with sorted accent times during
+`speak`. Timed nods use the same clock through recovery. Ordinary gestures and the
+loop keep their display clock. Ignore backward clock corrections up to 1/30 s.
+Larger rewinds start a new pass. A forward seek skips expired accents. Manual
+gestures take priority over new accents. A paused clock holds the nod. When
+`speech.ended` is true, the display clock finishes the nod and the level fades to zero.
+
+`sampler.ts` advances the playback clock and keeps only successful samples for transitions.
+A trigger and its first frame share the same base pose. Pointer tracking retains the last
+position and reads layout only when the state follows the pointer or the material needs contact.
+
+| Event                                                     | Behavior                                                                                                   |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| Pause during playback                                     | Hold the current time and stop pointer tracking. Level changes alone do not draw.                          |
+| Mount paused or change state while paused                 | Draw the state's poster independently of audio.                                                            |
+| Change a paused appearance                                | Update at the held time. Preserve state transition progress.                                               |
+| Play                                                      | Start the latest eligible gesture on the next sample. Hidden, paused and sleeping players ignore requests. |
+| Hide the document, leave the viewport or lose the context | Stop the subscription. Resume when visible and ready, excluding suspended time.                            |
+| Replay                                                    | Reset playback and per-avatar material state. Preserve the selected scene and pause setting.               |
+| Destroy                                                   | Cancel pending work, disconnect observers, release input and detach the device. Repeated calls are safe.   |
+
+## Materials and WebGL
+
+`player/selection.ts` ignores superseded imports and keeps the last settings that presented
+a frame. If a draw fails, the player retries the same sample with those settings, then `flat`.
+A failed initial import also falls back to `flat`. Replay retries the requested material.
+`onMaterialError` reports the failed phase. Destroy cancels queued notifications.
+`onRenderStatus` reports status changes.
+
+`webgl/device.ts` shares an offscreen WebGL 2 device per document when bitmap transfer is
+available. It can also render directly into a canvas. Each connection owns its material
+instance. Parameter changes reuse it. Replay and factory changes replace it after a successful
+draw. `webgl/renderer.ts` shares programs by factory until the last instance is released.
+
+Context loss discards GPU resources and instance identities. The selection keeps the
+requested material, any pending replacement and the last working settings. On restoration
+it retries the request if neither a pending nor a working material remains. A working
+fallback stays active until the user changes the material or calls `replay()`.
+
+A custom factory is synchronous. `webgl/boundary.ts` restores the renderer's GL state around
+trusted callbacks. `paint.body` and `paint.eyes` draw the current frame. The flat material
+uses the same helpers. See the [`defineMaterial` reference](https://bloub.meowsora.com/docs/define-material/).
+
+### Plush
+
+All sizes and shapes share one mipmapped coat per device. The bake programs and offscreen
+target are released after the first bake. Projected CSS size controls guard length, spread,
+bend, density and lighting. Device pixels determine strand width, filtering and coverage.
+Fade in a stable prefix of roots to preserve strand placement across resizes. For tiny
+silhouettes, calculate coverage from the disk boundary to avoid coarse mipmap artifacts.
+
+**Plush color.** The coat and live strands share `dyeFiber` in
+`lighting.glsl.ts`. The shader receives the same display RGB as flat. Roll off broad highlights before adding fiber relief. Reserve enough tonal
+range for that relief even on black and white.
+
+As the spread between the highest and lowest dye channels grows, increase light and fiber
+contrast together and ease off the shadow chroma gain. Scale the RGB offset from gray to
+fit the available gamut at the new luma. To recover chroma lost in this step, apply
+`x + k x (1 − x)` to each channel. The pivot is halfway between the dye's luma and the
+midpoint of its RGB range. Dye channels above the pivot get positive `k`, those below it
+get negative `k`. The luma-weighted channel headroom controls the strength. Keeping
+`|k| < 1` preserves both endpoints and the order of tones within each channel. Neutral
+dyes bypass the curve.
+
+Draw the two felt eyes over the finished coat. Each eye computes coverage from its projected path
+at output resolution. Its grain follows the eye in local coordinates and fades at the edge.
+Keep the grain out of the coverage calculation so it cannot move the contour during a breath.
+
+**Plush surface.** Each of the 512 RGBA32F samples stores the exact radius, smoothed
+angular slope, smoothed radius and inward curvature compressed to an occlusion weight.
+Three circular box filters smooth the surface in linear time. Only the exact radius controls
+coverage, the inverse mappings between disk and body, and the projected floor. Reuse the
+profile for the same immutable radii and update the floor as the body turns.
+
+The coat and guard hairs evaluate a continuous dome from the filtered radius and slope.
+In body coordinates, set `q = |p|² / R²` for smoothed radius `R`. Squared normalized height
+is `(1 - q) / (1 + |p|² - q)` inside the dome. Its analytic normal drives light and the
+change in strand direction from the original disk. Soften grazing angles at the fringe
+and fade concavity toward the center. This evaluation needs no additional render target.
+Offscreen passes restore the default target, viewport and shared draw state.
+
+### Sticker and matrix
+
+Both finishes measure the distance to nearby segments of the contour to keep the border
+width consistent on steep edges. Scale the body and eyes together while keeping the
+animation's translation in canvas coordinates.
+
+**Sticker.** Project the outline and both eyes onto the crease normal. Limit the depth of
+the fold so the reflected tip clears the eyes. Reflect fragment positions across the crease
+to sample the back of the same contour. The player clock drives the highlights and corner.
+
+**Matrix.** Keep the grid in body coordinates so the casing and lights move together.
+The CSS size determines the pitch, approaching 56 columns per reference diameter at large
+sizes. The pixel footprint controls antialiasing. At icon sizes, blend the lit dots into
+the continuous eye paths. Clamp the metal highlights before premultiplying by coverage.

@@ -1,0 +1,16 @@
+import Presets from "@/features/docs/examples/presets";
+
+用 `state` 表示 Agent 正在做什么。头像会循环播放对应的动画，直到状态改变。调用 [`play("wink")`](/zh/docs/actions/) 可以在当前动画中叠加一次眨单眼动作。
+
+<Presets locale={props.locale} client:visible name="state" />
+
+## 内置状态 [#behavior-cycles]
+
+<Catalog t={props.t} name="states" />
+
+- `idle` 轻微呼吸、眨眼并游移视线。开启 [follow](/zh/docs/gaze/#follow) 后支持指针跟随。
+- `listen` 前倾倾听。`speak` 随[语音强度](/zh/docs/level/)变化。
+- `think` 先向上看，身体随后跟上。`work` 向下逐行扫视。
+- `sleep` 闭眼休眠，忽略单次动作。醒来后恢复原表情。
+
+用 [defineState](/zh/docs/define-state/) 创建自定义循环。

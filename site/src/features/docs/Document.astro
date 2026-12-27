@@ -1,0 +1,67 @@
+---
+import type { MDXInstance } from "astro";
+import { ArrowLeftIcon, ArrowRightIcon } from "lucide-react";
+
+import { currentLocale, languages } from "@/i18n";
+import Site from "@/layouts/Site.astro";
+
+import { Catalog, Exports, Table } from "./catalog";
+import { chapters, docUrl } from "./chapters";
+import type { Chapter } from "./chapters";
+import Heading from "./Heading.astro";
+import { Sidebar } from "./sidebar";
+import Snippet from "./Snippet.astro";
+
+interface Props {
+  id: Chapter;
+}
+
+const { id } = Astro.props;
+const locale = currentLocale(Astro.currentLocale);
+const t = languages[locale];
+
+const articles = import.meta.glob<MDXInstance<Record<string, unknown>>>("../../i18n/*/*.mdx");
+const { Content } = await articles[`../../i18n/${locale}/${id}.mdx`]!();
+
+const index = chapters.indexOf(id);
+const previous = chapters[index - 1];
+const next = chapters[index + 1];
+---
+
+<Site page={id}>
+  <main class="mx-auto max-w-[760px] px-5 pb-8 wide:grid wide:max-w-[1060px] wide:grid-cols-[216px_minmax(0,720px)] wide:gap-15 wide:px-8 wide:pt-12 wide:pb-16">
+    <Sidebar id={id} locale={locale} client:load />
+
+    <article class="min-w-0 wrap-anywhere duration-180 ease-ui animate-in fade-in slide-in-from-bottom-1">
+      <h1 class="mb-6">{t.chapter[id]}</h1>
+
+      <Content
+        locale={locale}
+        t={t}
+        components={{ h2: Heading, table: Table, Snippet, Catalog, Exports }}
+      />
+
+      <footer class="mt-12 flex justify-between gap-3 border-t py-6 text-[13px] *:flex *:items-center *:gap-2.5 wide:text-sm [&_small]:block">
+        {previous && (
+          <a href={t.base + docUrl(previous)}>
+            <ArrowLeftIcon />
+            <span>
+              <small>{t.previous}</small>
+              {t.chapter[previous]}
+            </span>
+          </a>
+        )}
+
+        {next && (
+          <a class="ml-auto text-right" href={t.base + docUrl(next)}>
+            <span>
+              <small>{t.next}</small>
+              {t.chapter[next]}
+            </span>
+            <ArrowRightIcon />
+          </a>
+        )}
+      </footer>
+    </article>
+  </main>
+</Site>

@@ -1,0 +1,30 @@
+`defineAction(options)` 创建只播放一次的 `CustomAction`。通过[组件引用](/zh/docs/controls/)或播放器的 `play(action, direction?)` 触发。使用 [engine.play(action, now, direction?)](/zh/docs/engine/#play) 时还需指定开始时间。示例让头像向左低头，再回到当前循环。
+
+<Snippet name="define-action" />
+
+## ActionOptions [#actionoptions]
+
+| 参数         | 默认值 | 说明                                                     |
+| ------------ | ------ | -------------------------------------------------------- |
+| duration     | 必填   | 基础时长，单位为秒，必须为正数                           |
+| pose         | 必填   | 按当前进度计算叠加姿态                                   |
+| handoff      | 0.2    | 打断时的过渡秒数，最多为实际时长的 41%                   |
+| takeover     | 0      | 动作峰值时接管底层身体运动的比例，范围为 0 到 1          |
+| direction    | same   | 根据基础视线选边，设为 `opposite` 可反向选边             |
+| protectBlink | 关闭   | 在动作期间阻止新的自动眨眼                               |
+| adapt        | false  | 启用[表情的动作倍率](/zh/docs/define-expression/#motion) |
+| name         | custom | 调试名称                                                 |
+
+## pose [#pose]
+
+`pose(t, p)` 接收 0 到 1 的进度和 `ActionPose`。可以使用[通用姿态工具](/zh/docs/define-state/#pose)。动作首尾的位移增量应为零，让底层循环平滑延续。同一时刻可能被多次采样，请确保结果可重复。
+
+`p.move()` 省略 `ground` 时继承底层循环的贴地权重。指定目标值后，动作会平滑过渡到该值，再回到底层循环的贴地权重。即使 `takeover` 为零也会生效。
+
+引擎在触发时锁定 `p.direction`，向左为 −1，向右为 1。显式传入的方向优先，其次是水平注视目标，最后按当前视线选边。`direction` 选项只影响最后一种情况。
+
+## 眨眼保护 [#protectblink]
+
+`protectBlink: { until: 0.8, tail: 0.12 }` 会阻止新的自动眨眼，直到动作完成 80% 后再过 0.12 秒。`until` 取 0 到 1 的比例，`tail` 为非负秒数，默认是 0。
+
+播放动作时，原有的动画循环仍在继续。打开[动画组合](/zh/docs/compose/)即可对照查看。

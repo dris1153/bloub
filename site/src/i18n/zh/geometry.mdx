@@ -1,0 +1,17 @@
+可以将几何数据直接传给 [createEngine](/zh/docs/engine/)，也可以用 [defineShape](/zh/docs/define-shape/) 和 [defineExpression](/zh/docs/define-expression/) 创建。距离以参考圆的半径为单位。
+
+<Snippet name="geometry" />
+
+## ShapeGeometry [#shapegeometry]
+
+- `radii` 是有限非负的半径序列，从 X 轴正方向起顺时针等角排列。重采样为 512 点后，至少一项必须为正。
+- 设置正数缩放 `zoom` 和垂直位移 `shiftY`，Y 轴朝下为正。`faceY` 调整眼睛基线。
+- `travel` 默认为 `[0.74, 0.68]`。使用 `safeRadii` 指定眼睛安全区，省略时自动估算。轮廓按对象缓存，修改时请创建新对象。
+
+## Face [#face]
+
+`Face` 包含 `gaze`、眼距 `gap`，以及按画面左右顺序排列的两只 `eyes`。眼距大于 0 且不超过 2 个参考半径。`HeadGaze` 的 `yaw`、`pitch`、`roll` 使用度数，分别向右、向上、顺时针为正。
+
+## EyeShape [#eyeshape]
+
+`width` 和 `height` 必须为正数。`tilt` 表示顺时针倾角，单位为度。`open` 表示纵向开合度，范围为 0 到 1。可选的 `bend` 控制向上拱起的幅度，`dy` 控制向下偏移。`oval` 从胶囊形 0 过渡到椭圆形 1。

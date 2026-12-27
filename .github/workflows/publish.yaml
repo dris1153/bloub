@@ -1,4 +1,4 @@
-name: Publish to npm and create GitHub Release
+name: Publish
 
 on:
   push:
@@ -11,59 +11,35 @@ jobs:
     if: github.repository == 'meowsora/bloub' && github.event.created
     runs-on: ubuntu-latest
     permissions:
-      contents: read
+      contents: write
       id-token: write
+    env:
+      NPM_TAG: ${{ contains(github.ref_name, '-rc.') && 'next' || 'latest' }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
           persist-credentials: false
-      - name: Check release tag
-        run: |
-          git merge-base --is-ancestor HEAD origin/main
-          test "$GITHUB_REF_NAME" = "v$(jq -r .version package.json)"
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - name: Check changelog entry
-        run: node tools/release-notes.ts >> "$GITHUB_STEP_SUMMARY"
+      - run: git merge-base --is-ancestor HEAD origin/main
       - uses: pnpm/setup@v3
         with:
+          runtime: node@26
           require-lockfile: true
       - run: pnpm verify
-      - name: Publish verified packages in dependency order
-        run: node tools/publish.ts
-
-  release:
-    needs: publish
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v7
-        with:
-          fetch-depth: 0
-          persist-credentials: false
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 26
-      - name: Prepare release notes
-        run: |
-          if ! previous=$(git describe --tags --abbrev=0 --match 'v[0-9]*' --exclude 'v*-*' HEAD^ 2>/dev/null); then
-            # The original v1.0.0 tag predates the history restoration.
-            previous=64151ad194bbab6495396c7eeb4b462e97b70382
-            git merge-base --is-ancestor "$previous" HEAD^
-          fi
-          notes="$RUNNER_TEMP/notes.md"
-          node tools/release-notes.ts > "$notes"
-          echo >> "$notes"
-          echo "[Full diff]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$previous...$GITHUB_REF_NAME)" >> "$notes"
+      - name: Publish packages to npm
+        run: pnpm --filter './packages/*' publish --new-version "$GITHUB_REF_NAME" --access public --tag "$NPM_TAG"
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          flags=(--verify-tag --notes-file "$RUNNER_TEMP/notes.md")
-          if [[ "$GITHUB_REF_NAME" == *-* ]]; then
+          tags=(--match 'v[0-9]*.[0-9]*.[0-9]*')
+          flags=(--verify-tag --generate-notes)
+          if [[ "$NPM_TAG" == next ]]; then
             flags+=(--prerelease --latest=false)
+          else
+            tags+=(--exclude 'v*-*')
+          fi
+          if previous=$(git describe --tags --abbrev=0 "${tags[@]}" HEAD^ 2>/dev/null); then
+            flags+=(--notes-start-tag "$previous")
           fi
           gh release create "$GITHUB_REF_NAME" "${flags[@]}"

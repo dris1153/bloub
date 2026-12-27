@@ -1,61 +1,32 @@
-# @meowsora/bloub-svelte
+# Bloub for Svelte
 
-Animated SVG avatars for Svelte. Bind an animation to local state or use `bind:this` to control playback.
-
-[Playground](https://bloub.meowsora.com/) · [Avatar reference](https://github.com/meowsora/bloub/blob/main/docs/avatars.md) · [Server rendering](https://github.com/meowsora/bloub/blob/main/docs/ssr.md) · [MIT License](https://github.com/meowsora/bloub/blob/main/LICENSE)
+`BloubBot` renders an animated avatar for an AI agent. It requires Svelte `^5.56.4` and WebGL 2.
 
 ```sh
-npm install @meowsora/bloub-svelte@next
+pnpm add @meowsora/bloub-svelte
 ```
 
-## Animate an avatar
+## Show the agent’s activity
 
-Bind the checkbox to `thinking` to drive both avatars. When you check it, the ghost turns into three dots and the octopus shows them above its head.
+The example sets `state` to `"think"` when `isThinking` is true and `"idle"` otherwise. Click **Wink** to play a gesture without changing the state.
 
 ```svelte
 <script lang="ts">
-  import { BloubBot } from '@meowsora/bloub-svelte'
-  import { PlushBot } from '@meowsora/bloub-svelte/plush'
+  import { BloubBot, type AvatarHandle } from "@meowsora/bloub-svelte";
 
-  let thinking = $state(false)
+  let { isThinking }: { isThinking: boolean } = $props();
+  let bot: AvatarHandle;
 </script>
 
-<label><input type="checkbox" bind:checked={thinking} /> Thinking</label>
-<BloubBot
-  shape="ghost"
-  color="#7561ee"
-  expression="curious"
-  size={96}
-  state={thinking ? 'thinking' : 'idle'}
-  follow
-/>
-<PlushBot
-  shape="octopus"
-  color="#17b49a"
-  expression="confused"
-  size={96}
-  state={thinking ? 'thinking' : 'idle'}
-/>
+<BloubBot bind:this={bot} shape="cloud" size={128} state={isThinking ? "think" : "idle"} />
+
+<button type="button" onclick={() => bot.play("wink")}>Wink</button>
 ```
 
-## Control playback
+Once the component mounts, `bind:this` assigns the avatar handle to `bot`. Use `bot.canvas` to access the canvas or `bot.replay()` to restart the animation.
 
-Set `playing` to loop the built-in sequence. Pass `onStateChange` as a callback prop to display the current animation. With `bind:this`, a flat avatar exposes `svg`, `seek`, and `renderAt`. A plush avatar exposes `svg`.
+Explore the [avatar options](https://bloub.meowsora.com/docs/options/) and [playback controls](https://bloub.meowsora.com/docs/controls/).
 
-```svelte
-<script lang="ts">
-  import { BloubBot } from '@meowsora/bloub-svelte'
-  import type { BloubBotRef, StateId } from '@meowsora/bloub-svelte'
+## License
 
-  let avatar: BloubBotRef
-  let state = $state<StateId>('idle')
-</script>
-
-<BloubBot bind:this={avatar} size={96} playing onStateChange={(next) => state = next} />
-<button type="button" onclick={() => avatar.seek(1)}>Jump to thinking</button>
-<output>{state}</output>
-```
-
-Use `layer(context, group)` to draw a custom flat layer in the browser. SvelteKit and the Svelte Vite plugin compile the components for your app. A Node.js server can use `render` from `svelte/server` with the package’s server entry.
-
-Explore [shapes and expressions](https://github.com/meowsora/bloub/blob/main/docs/api.md), [animation states and cycles](https://github.com/meowsora/bloub/blob/main/docs/animations.md), and [plush characters](https://github.com/meowsora/bloub/blob/main/docs/plush.md).
+[MIT](https://github.com/meowsora/bloub/blob/main/LICENSE)

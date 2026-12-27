@@ -1,0 +1,13 @@
+Use the timing metadata in `STATES` and `ACTIONS` to sample a representative frame.
+
+<Snippet name="motion" />
+
+## States [#behaviors]
+
+For each entry in `STATES`, `state.duration` is the loop length and `state.poster` is the offset of the representative frame within that loop. Both are in seconds. `state.follow` indicates whether the state supports pointer tracking.
+
+## Gestures
+
+For each entry in `ACTIONS`, `action.duration` and `action.posterFor()` give the base duration and representative frame offset in seconds.
+
+For a specific gesture, pass the face at the start of the gesture to `action.durationFor(face)` and `action.posterFor(face)`. Add the resulting offset to the start time before calling [sample](/docs/engine/#sample).

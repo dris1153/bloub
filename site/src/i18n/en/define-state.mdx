@@ -1,0 +1,36 @@
+`defineState(options)` returns a looping `CustomState`. Pass it to the player's `state` or call [engine.setState](/docs/engine/#setstate). Here the avatar floats for 3.6 seconds and blinks once per cycle.
+
+<Snippet name="define-state" />
+
+## StateOptions [#stateoptions]
+
+| Option       | Default  | Description                                                                  |
+| ------------ | -------- | ---------------------------------------------------------------------------- |
+| duration     | Required | Positive loop length in seconds                                              |
+| pose         | Required | Calculate the pose for the current progress                                  |
+| enter        | 0.3      | Transition time in seconds, zero for an immediate switch                     |
+| posterAt     | 0        | Representative time in seconds, from 0 up to but excluding `duration`        |
+| follow       | false    | Allow [pointer tracking](/docs/gaze/#follow) when the player also enables it |
+| allowActions | true     | Accept one-shot gestures during this loop                                    |
+| name         | custom   | Debugging label                                                              |
+
+## pose [#pose]
+
+`pose(t, p)` receives normalized progress and a `StatePose`. Match the end of the loop to its start. The engine can sample the same time more than once, so derive movement from `t` and the supplied values.
+
+[Gestures](/docs/define-action/) share the following `MotionPose` tools. Weights range from 0 to 1. Choose `left`, `right` or `both` for a side.
+
+| Tool                        | Effect                                                                                   |
+| --------------------------- | ---------------------------------------------------------------------------------------- |
+| p.wave(phase?, cycles?)     | Smooth wave from 0 to 1 and back                                                         |
+| p.bump(a, b, c, d)          | Rise, hold and release between four progress points                                      |
+| p.move(fields)              | Merge body offsets across calls. Use radii for `x` and `y`, clockwise degrees for `turn` |
+| p.aim(target, weight?)      | Blend toward the supplied gaze angles                                                    |
+| p.eye(side, patch, weight?) | Adjust individual eye fields                                                             |
+| p.close(side, amount)       | Close the selected eyes by a fraction                                                    |
+
+For `move`, `scale` must be positive, `squash` greater than −1 and `ground` between 0 and 1. Read `p.eyes` and `p.gaze`, or adjust `p.gap`. For voice input, `p.level` is the smoothed level and `p.input` is the live input weight. The level can be `undefined`.
+
+## Scheduled blinks [#blink]
+
+Only states expose `p.blink({ at, duration })`. Both values use seconds. Place the peak at `at` and keep the entire blink inside one cycle.

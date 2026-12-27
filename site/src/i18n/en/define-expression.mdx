@@ -1,0 +1,24 @@
+`defineExpression(options)` creates a `CustomExpression` from a preset or a face object. This example gives the drowsy face a wider gap and tilts each eye in a different direction.
+
+<Snippet name="define-expression" />
+
+## ExpressionOptions [#expressionoptions]
+
+| Option      | Description                                                          |
+| ----------- | -------------------------------------------------------------------- |
+| from        | Base [expression](/docs/expressions/) or face. Defaults to `natural` |
+| gap         | Eye separation in reference radii, greater than 0 and at most 2      |
+| gaze        | Partial `yaw`, `pitch` and `roll` in degrees                         |
+| both        | Apply an [EyeShape](/docs/geometry/#eyeshape) patch to both eyes     |
+| left, right | Apply per-eye overrides last, in screen order                        |
+| name        | Debugging label, default `custom`                                    |
+
+Use `expression` on the player or `face` on the engine. The player's [view](/docs/gaze/) can override the resting direction without changing the expression.
+
+## Motion [#motion]
+
+`motion.durationScale` sets a positive duration multiplier. `motion.amplitude` sets a nonnegative movement multiplier. Custom gestures opt in with [adapt](/docs/define-action/#actionoptions).
+
+## Blinking [#blink]
+
+`blink(eye, side)` returns a complete closed [EyeShape](/docs/geometry/#eyeshape) for `left` or `right`. The engine blends toward it during a blink. A derived expression inherits the base style unless you override it.

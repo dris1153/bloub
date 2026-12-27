@@ -1,0 +1,26 @@
+import MaterialDemo from "@/features/docs/examples/materials";
+
+Compare four materials on the same avatar. Drag across plush fur to comb it, or press to leave a dent.
+
+<MaterialDemo locale={props.locale} client:visible />
+
+## Built-in materials
+
+| MaterialId | Appearance                                                                        |
+| ---------- | --------------------------------------------------------------------------------- |
+| `flat`     | A solid fill with contrasting eyes. The default.                                  |
+| `plush`    | Fibers adapt to size. Supports [brushing](#brushing).                             |
+| `sticker`  | A white die-cut edge, moving reflection and curled corner.                        |
+| `matrix`   | A dark panel with individually lit dots. Small eyes blend into continuous shapes. |
+
+## Switching materials
+
+`BloubBot` and `mountAvatar` share `MATERIALS`. The player includes `flat` and loads `plush`, `sticker` and `matrix` on first use.
+
+Changing materials preserves the motion clock and does not repeat `ready` when the canvas is already active.
+
+Create your own finish with [defineMaterial](/docs/define-material/).
+
+## Brushing [#brushing]
+
+`PlushOptions` defaults to `brush: false`. Pass `{ type: "plush", brush: true }` to comb the fur by dragging and leave a dent by pressing. Brushing works independently of [pointer tracking](/docs/gaze/#follow) and is exclusive to plush.

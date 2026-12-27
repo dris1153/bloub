@@ -1,0 +1,26 @@
+import QuickStart from "@/features/docs/examples/start";
+
+头像播放器需要 WebGL 2 支持。未使用框架时，选择 **Vanilla**，通过 [`mountAvatar`](/zh/docs/player/) 挂载头像。React、Vue、Svelte 和 Solid 项目使用 [`BloubBot`](/zh/docs/component/) 组件。
+
+## 安装 [#installation]
+
+切换下方标签，查看对应的安装命令和示例。安装组件包时会自动安装 Bloub Core。
+
+<QuickStart locale={props.locale} client:load>
+
+## 第一个头像 [#first-avatar]
+
+切换“待机”和“思考”。当 `state` 从 `"idle"` 变为 `"think"` 时，云朵会抬眼向上看。
+
+</QuickStart>
+
+在应用中，根据 Agent 当前的活动更新 [`state`](/zh/docs/states/)。要让头像眨一次单眼，可以调用 [`play("wink")`](/zh/docs/controls/)。
+
+## 框架版本 [#framework-versions]
+
+| 框架   | 所需依赖                                   |
+| ------ | ------------------------------------------ |
+| React  | `react` `^19.0.0`                          |
+| Vue    | `vue` `^3.5.2`                             |
+| Svelte | `svelte` `^5.56.4`                         |
+| Solid  | `solid-js` 和 `@solidjs/web` 均为 `^2.0.0` |

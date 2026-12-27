@@ -1,0 +1,13 @@
+import Presets from "@/features/docs/examples/presets";
+
+选择 `ShapeId` 查看对应的默认颜色。表格中的表情为图集搭配。组件省略 `expression` 时始终使用 `natural`。
+
+<Presets locale={props.locale} client:visible name="shape" />
+
+## 内置形状 [#shape-presets]
+
+<Catalog t={props.t} name="shapes" />
+
+<Snippet name="shapes" />
+
+用 [defineShape](/zh/docs/define-shape/) 定义轮廓，也可以直接提供 [ShapeGeometry](/zh/docs/geometry/)。

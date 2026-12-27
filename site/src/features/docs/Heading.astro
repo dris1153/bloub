@@ -1,0 +1,24 @@
+---
+import { CheckIcon, Link2Icon } from "lucide-react";
+
+import { currentLocale, languages } from "@/i18n";
+
+const { id } = Astro.props;
+const t = languages[currentLocale(Astro.currentLocale)];
+---
+
+<h2 id={id} class="group mt-10 mb-4 flex items-center gap-2 max-wide:scroll-mt-14.5">
+  <slot />
+
+  <button
+    type="button"
+    data-copy={id}
+    aria-label={t.share}
+    title={t.share}
+    class="group/link inline-grid size-7 place-items-center rounded-lg text-muted-foreground group-hover:opacity-100 focus:opacity-100 hover:bg-muted wide:opacity-0 [&_svg]:size-4.5"
+  >
+    <Link2Icon className="group-data-copied/link:hidden" />
+    <CheckIcon className="hidden group-data-copied/link:block" />
+    <span class="sr-only" role="status"></span>
+  </button>
+</h2>

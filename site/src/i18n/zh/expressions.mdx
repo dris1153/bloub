@@ -1,0 +1,21 @@
+import Presets from "@/features/docs/examples/presets";
+
+`expression` 设置基础表情，也会影响单次动作的时长。切换视角，比较同一表情在多个尺寸下的视觉校正。
+
+<Presets locale={props.locale} client:visible name="expression" />
+
+## 基础眼形 [#resting-eyes]
+
+| ExpressionId | 表现                         |
+| ------------ | ---------------------------- |
+| natural      | 自然的竖向圆角眼，略向右上看 |
+| focus        | 双眼收窄靠近，视线略向下     |
+| curious      | 一大一小，表现好奇           |
+| unsure       | 一只眼斜挑，表现困惑         |
+| smile        | 两道向上拱的微笑弧线         |
+| surprise     | 双眼睁圆，保持惊讶           |
+| concern      | 外眼角下垂，表现担心         |
+| firm         | 双眼向内压低，视线坚定       |
+| drowsy       | 眼睑下垂，仍可响应动作       |
+
+选择 `auto` 时，头像沿用表情自带的视线。使用[视线](/zh/docs/gaze/)设置注视方向和指针跟随，或用 [defineExpression](/zh/docs/define-expression/) 创建新表情。

@@ -1,0 +1,9 @@
+{
+  "extends": ["../tsconfig.base.json", "astro/tsconfigs/strict"],
+  "compilerOptions": {
+    "composite": false,
+    "jsx": "react-jsx",
+    "paths": { "@/*": ["./src/*"] }
+  },
+  "contentMappers": [{ "package": "@astrojs/ts-content-mapper", "extensions": [".astro"] }]
+}

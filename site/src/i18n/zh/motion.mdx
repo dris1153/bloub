@@ -1,0 +1,13 @@
+使用 `STATES` 和 `ACTIONS` 中的时间信息采样代表帧。
+
+<Snippet name="motion" />
+
+## 状态 [#behaviors]
+
+在 `STATES` 中，`state.duration` 是循环时长，`state.poster` 是代表帧相对循环起点的偏移，单位均为秒。`state.follow` 表示该状态是否支持指针跟随。
+
+## 单次动作 [#gestures]
+
+在 `ACTIONS` 中，`action.duration` 和 `action.posterFor()` 分别给出基础时长和对应的代表帧偏移，单位均为秒。
+
+将触发动作时的表情传给 `action.durationFor(face)` 和 `action.posterFor(face)`，可得到实际时长和对应的代表帧偏移。调用 [sample](/zh/docs/engine/#sample) 时，将偏移加到动作开始时间上。

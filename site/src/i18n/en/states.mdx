@@ -1,0 +1,16 @@
+import Presets from "@/features/docs/examples/presets";
+
+Set `state` to match the agent’s current activity. The avatar repeats the animation until the state changes. Call [`play("wink")`](/docs/actions/) to add a one-time gesture.
+
+<Presets locale={props.locale} client:visible name="state" />
+
+## Built-in states [#behavior-cycles]
+
+<Catalog t={props.t} name="states" />
+
+- `idle` breathes, blinks and looks around. Enable [follow](/docs/gaze/#follow) for pointer tracking.
+- `listen` leans in. `speak` pulses with a [voice level](/docs/level/).
+- `think` looks up before the body follows. `work` scans lines.
+- `sleep` closes the eyes and ignores gestures. Waking restores the resting expression.
+
+Use [defineState](/docs/define-state/) to create a custom loop.

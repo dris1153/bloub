@@ -1,0 +1,17 @@
+`engine.sample(now, size?)` samples the animation at a time in seconds and returns a projected `Frame`. Supply the displayed side length for optical sizing after pose composition.
+
+<Snippet name="frame" />
+
+## Frame [#frame]
+
+| Field     | Type          | Contents                                                   |
+| --------- | ------------- | ---------------------------------------------------------- |
+| transform | Transform     | x, y, scaleX, scaleY, clockwise roll in radians            |
+| body      | Silhouette    | 512 radii clockwise from the positive x-axis               |
+| eyes      | RenderedEye[] | Projected points, center x and y, matrix, width and height |
+
+## Coordinates [#coordinates]
+
+Center the canvas and scale one unit to the shorter side divided by 3.05. Apply the same `transform` to the body and both eyes. Set translation, rotation and scale in that order.
+
+Connect the eye points directly without applying the eye matrix twice. `Point` contains x and y. The eye list can be empty if the shape has no room for eyes.

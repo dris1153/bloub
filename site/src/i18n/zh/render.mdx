@@ -1,0 +1,12 @@
+使用 `onRenderStatus(status, cause?)` 监听绘制状态变化，使用 [onMaterialError](/zh/docs/define-material/#errors) 监听可恢复的材质错误。
+
+| RenderStatus  | 含义                                     |
+| ------------- | ---------------------------------------- |
+| `ready`       | 首帧绘制成功，包括上下文恢复后的首次绘制 |
+| `lost`        | 上下文丢失，等待恢复                     |
+| `unavailable` | 无法初始化 WebGL 2                       |
+| `error`       | 绘制失败                                 |
+
+<Snippet name="render" />
+
+播放器根据设备像素比调整分辨率，单边最多 4096 像素。页面隐藏或头像离开视口后自动停播。同一帧内的多次更新合并绘制。

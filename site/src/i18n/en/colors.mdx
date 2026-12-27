@@ -1,0 +1,17 @@
+import Presets from "@/features/docs/examples/presets";
+
+Choose a preset and switch the theme to compare palettes. Each shape has a default color. Set `color` to override it.
+
+<Presets locale={props.locale} client:visible name="color" />
+
+## Palette
+
+<Catalog t={props.t} name="colors" />
+
+The `ink` preset flips from black to white. A value like `#E87493` uses the higher-contrast black or white eyes. For more control, [defineColor](/docs/define-color/) can override the eyes and dark variant.
+
+## Theme
+
+The host chooses `light` or `dark`. The site's switch updates the examples and interface together. Stickers and matrices use their own ink and light rules.
+
+<Snippet name="colors" />

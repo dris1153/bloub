@@ -1,79 +1,35 @@
-# @meowsora/bloub-vue
+# Bloub for Vue
 
-Animated SVG avatars for Vue. Bind an animation to a reactive value or use a template ref to control playback.
-
-[Playground](https://bloub.meowsora.com/) · [Avatar reference](https://github.com/meowsora/bloub/blob/main/docs/avatars.md) · [Server rendering](https://github.com/meowsora/bloub/blob/main/docs/ssr.md) · [MIT License](https://github.com/meowsora/bloub/blob/main/LICENSE)
+`BloubBot` renders an animated avatar for an AI agent. It requires Vue `^3.5.2` and WebGL 2.
 
 ```sh
-npm install @meowsora/bloub-vue@next
+pnpm add @meowsora/bloub-vue
 ```
 
-## Animate an avatar
+## Show the agent’s activity
 
-Check the box to compare the `thinking` state in both styles. The ghost turns into three dots, and the octopus shows them above its head.
+The example sets `state` to `"think"` when `isThinking` is true and `"idle"` otherwise. Click **Wink** to play a gesture without changing the state.
 
 ```vue
 <script setup lang="ts">
-import { ref } from 'vue'
-import { BloubBot } from '@meowsora/bloub-vue'
-import { PlushBot } from '@meowsora/bloub-vue/plush'
+import { BloubBot, type AvatarHandle } from "@meowsora/bloub-vue";
+import { useTemplateRef } from "vue";
 
-const thinking = ref(false)
+defineProps<{ isThinking: boolean }>();
+const bot = useTemplateRef<AvatarHandle>("bot");
 </script>
 
 <template>
-  <label><input v-model="thinking" type="checkbox" /> Thinking</label>
-  <BloubBot
-    shape="ghost"
-    color="#7561ee"
-    expression="curious"
-    :size="96"
-    :state="thinking ? 'thinking' : 'idle'"
-    follow
-  />
-  <PlushBot
-    shape="octopus"
-    color="#17b49a"
-    expression="confused"
-    :size="96"
-    :state="thinking ? 'thinking' : 'idle'"
-  />
+  <BloubBot ref="bot" shape="cloud" :size="128" :state="isThinking ? 'think' : 'idle'" />
+
+  <button type="button" @click="bot?.play('wink')">Wink</button>
 </template>
 ```
 
-Bind numeric props with a leading colon, as in `:size="96"` or `:frozen-at="1"`. To use a plush preset, replace `shape` and `color` with `character="nexo"`.
+Vue unwraps `bot` in the template. In the script, use `bot.value?.play("wink")` to trigger a gesture or `bot.value?.replay()` to restart the animation.
 
-## Control playback
+Explore the [avatar options](https://bloub.meowsora.com/docs/options/) and [playback controls](https://bloub.meowsora.com/docs/controls/).
 
-Set `playing` to loop the built-in sequence. A template ref on `BloubBot` exposes `svg`, `seek(index, offset?)`, and `renderAt(seconds)`. Listen for `@state-change`, `@block-change`, and `@elapsed-change` to keep your controls in sync.
+## License
 
-```vue
-<script setup lang="ts">
-import { ref, useTemplateRef } from 'vue'
-import { BloubBot } from '@meowsora/bloub-vue'
-import type { StateId } from '@meowsora/bloub-vue'
-
-const avatar = useTemplateRef('avatar')
-const current = ref<StateId>('idle')
-</script>
-
-<template>
-  <BloubBot ref="avatar" :size="96" playing @state-change="current = $event" />
-  <button type="button" @click="avatar?.seek(1)">Jump to thinking</button>
-  <output>{{ current }}</output>
-</template>
-```
-
-## Draw a custom layer
-
-Use the `layer` slot to supply your own SVG content between the back and front orbit paths. This example draws only the body inside the rings.
-
-```vue
-<BloubBot state="orbit" color="purple">
-  <template #layer="{ frame, ink }">
-    <path :d="frame().bodyPath" :fill="ink()" />
-  </template>
-</BloubBot>
-```
-
-Explore [shapes and expressions](https://github.com/meowsora/bloub/blob/main/docs/api.md), [animation states and cycles](https://github.com/meowsora/bloub/blob/main/docs/animations.md), and [plush characters](https://github.com/meowsora/bloub/blob/main/docs/plush.md).
+[MIT](https://github.com/meowsora/bloub/blob/main/LICENSE)

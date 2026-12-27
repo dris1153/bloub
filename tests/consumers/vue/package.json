@@ -1,9 +1,0 @@
-{
-  "name": "bloub-vue-consumer",
-  "private": true,
-  "type": "module",
-  "devDependencies": {
-    "typescript": "6.0.3",
-    "vue-tsc": "3.4.3"
-  }
-}

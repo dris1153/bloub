@@ -1,0 +1,27 @@
+import LevelDemo from "@/features/docs/examples/level";
+
+Try `listen` and `speak` with the same amplitude. Speaking follows syllables. Listening responds more gradually.
+
+<LevelDemo locale={props.locale} client:visible />
+
+## Connecting a voice source
+
+Pass 0 for silence and 1 for maximum intensity. Custom poses can read `p.level` and `p.input`.
+
+Starting a state without `level` plays a simulated rhythm. After the first level, setting `level` to `undefined` fades to silence. To preview again, clear the level and call `replay()` or re-enter the state. The Auto button restarts the preview.
+
+<Snippet name="level" />
+
+## Timed emphasis [#speech]
+
+During `speak`, pass an optional `SpeechTiming` to `speech`. Update `time` from the audio position each frame. Provide the stressed words in `accents` as an immutable array of increasing timestamps. Both use seconds from the start of the utterance.
+
+Use `level` alone for amplitude. Adding `speech` schedules nods without changing the amplitude response.
+
+For a reply that changes tone, let the agent choose a face for each sentence. Update `expression` at the sentence boundaries provided by your speech synthesizer. Keep the same playback clock and accent list throughout the recording.
+
+The nod follows audio playback, including speed changes and seeks. Leave time for the first nod to build up. A cue that arrives late starts from rest. Manual gestures take priority. Busy or expired accents are skipped.
+
+A pause holds the nod. The player ignores backward clock corrections up to 1/30 s. Larger rewinds let accents play again. If the avatar stays in `speak` after playback, set `speech.ended` to `true` on the audio element's `ended` event to finish the nod and fade to silence.
+
+<Snippet name="speech" />

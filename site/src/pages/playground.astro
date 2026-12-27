@@ -1,0 +1,14 @@
+---
+import Playground from "@/features/playground";
+
+import { currentLocale } from "../i18n";
+import Site from "../layouts/Site.astro";
+---
+
+<Site page="playground">
+  <Playground
+    locale={currentLocale(Astro.currentLocale)}
+    client:load
+    transition:persist="playground"
+  />
+</Site>

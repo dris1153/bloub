@@ -1,39 +1,60 @@
-# @meowsora/bloub-core
+# Bloub Core
 
-Sample Bloub animations at any time in JavaScript or TypeScript. The engine returns geometry for a custom renderer and runs in both browsers and Node.js.
+Bloub Core animates AI agent avatars. Use the WebGL 2 player to display an avatar or sample frames with the animation engine for your own renderer.
 
 ```sh
-npm install @meowsora/bloub-core@next
+pnpm add @meowsora/bloub-core
 ```
+
+## Display an avatar
+
+This Vanilla example starts with an idle cloud. Call `setThinking(true)` when the agent starts thinking and `setThinking(false)` when it finishes. Click the cloud to make it wink.
+
+```js
+import { mountAvatar } from "@meowsora/bloub-core/player";
+
+const canvas = document.createElement("canvas");
+document.body.append(canvas);
+
+const options = { shape: "cloud", size: 128 };
+const avatar = mountAvatar(canvas, options);
+
+canvas.onclick = () => avatar.play("wink");
+
+export function setThinking(isThinking) {
+  avatar.update({
+    ...options,
+    state: isThinking ? "think" : "idle",
+  });
+}
+
+export function dispose() {
+  avatar.destroy();
+  canvas.remove();
+}
+```
+
+`avatar.update(options)` replaces the entire configuration. The example spreads `options` into each update to keep the shape and size. Call `dispose()` to release the player’s resources and remove the canvas.
 
 ## Sample a frame
 
-Start a wink at one second and sample the pose half a second later.
+Use `createEngine()` to sample frames without a canvas or WebGL. Pass timestamps in seconds, in nondecreasing order.
 
-```ts
-import { BotEngine } from '@meowsora/bloub-core'
+```js
+import { createEngine } from "@meowsora/bloub-core";
 
-const engine = new BotEngine()
-engine.setState('wink', 1)
+const engine = createEngine({ state: "think" });
+engine.play("wink", 1);
 
-const frame = engine.sample(1.5)
-const { bodyPath, eyes } = frame
+const frame = engine.sample(1.16, 128);
 ```
 
-Pass times in seconds on the same timeline to `setState` and `sample`. The returned `BotFrame` includes the SVG body path, eyes, particles, orbit paths, and notification badge. Your renderer decides when to sample the next frame.
+The [frame](https://bloub.meowsora.com/docs/frame/) captures the avatar 160 milliseconds into the wink. The second argument to `sample()` adjusts the eyes for a canvas 128 CSS pixels wide.
 
-## Build a sequence
+See the [player API](https://bloub.meowsora.com/docs/player/) for playback controls and the [engine API](https://bloub.meowsora.com/docs/engine/) for frame timing.
 
-Use `makeBlock(state)` for a state’s default duration or supply your own duration in seconds. `blockAt` locates a time within a repeating sequence.
+## License
 
-```ts
-import { blockAt, makeBlock, totalDuration } from '@meowsora/bloub-core'
+[MIT](https://github.com/meowsora/bloub/blob/main/LICENSE)
 
-const cycle = [makeBlock('idle'), makeBlock('thinking'), makeBlock('wink')]
-const duration = totalDuration(cycle)
-const { index, elapsed } = blockAt(cycle, 0.5)
-```
-
-The [avatar packages](https://github.com/meowsora/bloub#choose-a-package) also export the engine and cycle helpers. For a custom integration, `@meowsora/bloub-core/runtime` provides the browser player and SVG rendering functions.
-
-[Animation guide](https://github.com/meowsora/bloub/blob/main/docs/animations.md) · [MIT License](https://github.com/meowsora/bloub/blob/main/LICENSE)
+The plush material adapts the fiber, lighting, and touch models from `MeowSora/bloub-plush` and `MeowSora/bloub`.

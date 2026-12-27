@@ -1,11 +1,68 @@
-import type { FlatComponent } from './props.js'
-import Flat from './components/BloubBot.svelte'
+import BloubBot from "./components/BloubBot.svelte";
 
-/** Animated flat SVG avatar for Svelte 5. */
-const BloubBot: FlatComponent = Flat
+export { BloubBot };
+export {
+  defineColor,
+  defineShape,
+  defineExpression,
+  defineState,
+  defineAction,
+  COLORS,
+  DEFAULT_COLOR,
+  DEFAULT_EXPRESSION,
+  DEFAULT_SHAPE,
+  DEFAULT_STATE,
+  EXPRESSIONS,
+  SHAPES,
+  STATES,
+  ACTIONS,
+} from "@meowsora/bloub-core";
 
-export { BloubBot }
-export * from '@meowsora/bloub-core'
-
-export type { BloubBotProps } from './props.js'
-export type { BloubBotRef, BotLayerContext } from '@meowsora/bloub-core/runtime'
+export type { BloubBotProps } from "./components/BloubBot.svelte";
+export type {
+  ColorValue,
+  ColorOptions,
+  CustomColor,
+  ShapeOptions,
+  ShapeValue,
+  CustomShape,
+  ExpressionOptions,
+  ExpressionValue,
+  CustomExpression,
+  ViewValue,
+  CustomAction,
+  CustomState,
+  StateOptions,
+  ActionOptions,
+  ActionValue,
+  StateValue,
+  StatePose,
+  ActionPose,
+  MotionPose,
+  ActionDirection,
+  ActionId,
+  ColorId,
+  ExpressionId,
+  ShapeId,
+  StateId,
+  Theme,
+  View,
+} from "@meowsora/bloub-core";
+export { defineMaterial, DEFAULT_MATERIAL, MATERIALS } from "@meowsora/bloub-core/player";
+export type {
+  AvatarOptions,
+  SpeechTiming,
+  MaterialValue,
+  CustomMaterial,
+  ConfiguredMaterial,
+  MaterialDefinition,
+  MaterialRenderer,
+  MaterialContext,
+  MaterialError,
+  BodyInput,
+  Paint,
+  AvatarHandle,
+  MaterialId,
+  PlushOptions,
+  RenderStatus,
+} from "@meowsora/bloub-core/player";

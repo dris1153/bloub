@@ -1,0 +1,17 @@
+Pass geometry directly to [createEngine](/docs/engine/), or build it with [defineShape](/docs/define-shape/) and [defineExpression](/docs/define-expression/). Distances use the reference circle’s radius.
+
+<Snippet name="geometry" />
+
+## ShapeGeometry [#shapegeometry]
+
+- `radii` contains finite, nonnegative samples evenly spaced clockwise from the positive X axis. At least one radius must remain positive after resampling to 512 points.
+- Set a positive `zoom` and a vertical `shiftY`. Positive Y points down. `faceY` offsets the eye baseline.
+- `travel` defaults to `[0.74, 0.68]`. Supply `safeRadii` to constrain the eyes or let the engine estimate it. Create a new object when changing a cached outline.
+
+## Face [#face]
+
+A `Face` contains `gaze`, a positive `gap` up to 2 radii, and two `eyes` in screen order. `HeadGaze` uses degrees for `yaw`, `pitch` and `roll`. Right, up and clockwise are positive.
+
+## EyeShape [#eyeshape]
+
+Set positive `width` and `height`, clockwise `tilt` in degrees and vertical openness `open` from 0 to 1. Optional `bend` curves the eye upward and `dy` shifts it down. `oval` interpolates from capsule (0) to ellipse (1).

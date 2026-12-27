@@ -1,0 +1,11 @@
+import ComparisonDemo from "@/features/docs/examples/comparison";
+
+左侧只播放状态动画，右侧在相同的动画上叠加单次动作。先观察思考时眨单眼，再换个表情或调整动作触发的时刻。
+
+<ComparisonDemo locale={props.locale} client:visible />
+
+## 观察时间轴 [#reading-the-timeline]
+
+0 秒是动作触发点。拖动滑块会暂停，每次步进 1/60 秒。两栏用 Canvas 2D 放大绘制引擎的采样结果，按所选尺寸校正眼形。可以跳到[代表帧](/zh/docs/motion/)观察动作，也可以用下方示例手动触发动作。
+
+触发动作后，状态动画仍在继续。切换状态会结束正在播放的动作。打断规则和连续点头的处理见[单次动作](/zh/docs/actions/)。

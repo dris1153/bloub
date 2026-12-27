@@ -1,0 +1,46 @@
+`createEngine(options?)` returns an `AvatarEngine`. Supply your own clock to sample animation without a DOM or WebGL. Use finite, nondecreasing seconds on one timeline. A non-finite time throws a `RangeError`.
+
+Import the engine from `@meowsora/bloub-core` in any framework. To display an avatar, [BloubBot](/docs/component/) and [mountAvatar](/docs/player/) handle timing and drawing for you.
+
+<Snippet name="engine" />
+
+## EngineOptions [#engineoptions]
+
+| Option                                 | Type          | Default            |
+| -------------------------------------- | ------------- | ------------------ |
+| [state](/docs/states/)                 | StateValue    | idle               |
+| [shape](/docs/geometry/#shapegeometry) | ShapeGeometry | Circle geometry    |
+| [face](/docs/geometry/#face)           | Face          | Natural expression |
+| now                                    | number        | 0 seconds          |
+
+## setState [#setstate]
+
+`engine.setState(state, now)` ends the current gesture and transitions to a loop. Repeating the same state restarts it. Pass a state ID or a [custom state](/docs/define-state/).
+
+## play [#play]
+
+`engine.play(action, now, direction?)` starts a [gesture](/docs/actions/) at the supplied time. Pass `left` or `right` to set the direction. A new gesture interrupts the previous one, except for repeated nods during `speak`. Sleep ignores gestures.
+
+## setShape [#setshape]
+
+`engine.setShape(shape, now)` transitions to a [shape object](/docs/define-shape/). Pick an entry from `SHAPES` or supply your own geometry.
+
+## setFace [#setface]
+
+`engine.setFace(face, now)` transitions to a [face object](/docs/define-expression/). It can change gaze independently of the current expression. To prepare a fixed-size face, use [expressionAt](/docs/expression-at/).
+
+## setLook [#setlook]
+
+`engine.setLook(look)` accepts a partial `Look`. Each call restores defaults for omitted fields. Call `engine.setLook()` to reset the entire look. Choose a [state that supports tracking](/docs/states/#behavior-cycles) to steer the eyes.
+
+- `yaw` and `pitch` target horizontal and vertical angles in degrees. Both default to 0.
+- `mix` blends the resting gaze (0, the default) toward the target (1). `spin` subtracts horizontal degrees after blending and defaults to 0.
+- `wander` and `blink` control drift and blinking. Both range from 0 to 1 and default to 1.
+
+## setLevel [#setlevel]
+
+`engine.setLevel(level?, now?)` sets [voice level](/docs/level/) from 0 to 1. Calling `engine.setLevel()` after live input fades to silence. Time defaults to the last sample.
+
+## sample [#sample]
+
+`engine.sample(now, size?)` returns a [Frame](/docs/frame/). Pass the displayed side length in CSS pixels to correct eye size after the pose is composed. `size` must be positive and finite. Omit it if you already applied `expressionAt`.

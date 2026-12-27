@@ -1,77 +1,44 @@
-# @meowsora/bloub-solid
+# Bloub for Solid
 
-Animated SVG avatars for Solid. Drive the animation with a signal or use a ref to jump to a specific pose.
-
-[Playground](https://bloub.meowsora.com/) · [Avatar reference](https://github.com/meowsora/bloub/blob/main/docs/avatars.md) · [Server rendering](https://github.com/meowsora/bloub/blob/main/docs/ssr.md) · [MIT License](https://github.com/meowsora/bloub/blob/main/LICENSE)
+`BloubBot` renders an animated avatar for an AI agent. It requires `solid-js` `^2.0.0`, `@solidjs/web` `^2.0.0`, and WebGL 2.
 
 ```sh
-npm install @meowsora/bloub-solid@next
+pnpm add @meowsora/bloub-solid
 ```
 
-## Animate an avatar
+## Show the agent’s activity
 
-Read the same signal in both avatars to keep them in sync. In the `thinking` state, the ghost turns into three dots and the octopus shows them above its head.
+The example sets `state` to `"think"` when `isThinking` is true and `"idle"` otherwise. Click **Wink** to play a gesture without changing the state.
 
 ```tsx
-import { createSignal } from 'solid-js'
-import { BloubBot } from '@meowsora/bloub-solid'
-import { PlushBot } from '@meowsora/bloub-solid/plush'
+import { BloubBot, type AvatarHandle } from "@meowsora/bloub-solid";
 
-function Avatars() {
-  const [thinking, setThinking] = createSignal(false)
+export function AgentAvatar(props: { isThinking: boolean }) {
+  let bot: AvatarHandle | undefined;
 
   return (
     <>
-      <button type="button" onClick={() => setThinking(!thinking())}>
-        Toggle thinking
-      </button>
       <BloubBot
-        shape="ghost"
-        color="#7561ee"
-        expression="curious"
-        size={96}
-        state={thinking() ? 'thinking' : 'idle'}
-        follow
+        ref={(handle) => {
+          bot = handle;
+        }}
+        shape="cloud"
+        size={128}
+        state={props.isThinking ? "think" : "idle"}
       />
-      <PlushBot
-        shape="octopus"
-        color="#17b49a"
-        expression="confused"
-        size={96}
-        state={thinking() ? 'thinking' : 'idle'}
-      />
-    </>
-  )
-}
 
-export { Avatars }
-```
-
-## Control playback
-
-Set `playing` to loop the built-in sequence. A `ref` callback on `BloubBot` receives the root `svg` and the `seek` and `renderAt` methods. A `ref` callback on `PlushBot` receives the SVG element itself.
-
-```tsx
-import { createSignal } from 'solid-js'
-import { BloubBot } from '@meowsora/bloub-solid'
-import type { BloubBotRef } from '@meowsora/bloub-solid'
-
-function Timeline() {
-  const [avatar, setAvatar] = createSignal<BloubBotRef>()
-
-  return (
-    <>
-      <BloubBot size={96} playing ref={setAvatar} />
-      <button type="button" onClick={() => avatar()?.seek(1)}>
-        Jump to thinking
+      <button type="button" onClick={() => bot?.play("wink")}>
+        Wink
       </button>
     </>
-  )
+  );
 }
-
-export { Timeline }
 ```
 
-For TypeScript, use the JSX types from `@solidjs/web`. For custom flat artwork, use `layer(context, group)` to draw into a persistent SVG group in the browser. For server-rendered apps, see [Solid hydration](https://github.com/meowsora/bloub/blob/main/docs/ssr.md#manual-solid-hydration).
+Read `props.isThinking` in JSX so Solid tracks changes. The `ref` callback stores the avatar handle in `bot`. Call `bot?.replay()` to restart the animation.
 
-Explore [shapes and expressions](https://github.com/meowsora/bloub/blob/main/docs/api.md), [animation states and cycles](https://github.com/meowsora/bloub/blob/main/docs/animations.md), and [plush characters](https://github.com/meowsora/bloub/blob/main/docs/plush.md).
+Explore the [avatar options](https://bloub.meowsora.com/docs/options/) and [playback controls](https://bloub.meowsora.com/docs/controls/).
+
+## License
+
+[MIT](https://github.com/meowsora/bloub/blob/main/LICENSE)

@@ -1,56 +1,50 @@
-'use client'
+import { mountAvatar } from "@meowsora/bloub-core/player";
+import type { AvatarHandle, AvatarOptions, MountedAvatar } from "@meowsora/bloub-core/player";
+import { useImperativeHandle, useLayoutEffect, useRef } from "react";
+import type { CSSProperties, Ref } from "react";
 
-import { createElement, useId, useImperativeHandle, useMemo, useState } from 'react'
-import type { CSSProperties, ReactElement, ReactNode, Ref } from 'react'
-import { createPlayer, definedOptions, renderAvatar } from '@meowsora/bloub-core/runtime'
-import type { AvatarProps, BloubBotRef, BotLayerContext, InputProps } from '@meowsora/bloub-core/runtime'
-import { usePlayer } from './runtime.js'
+/** Avatar options and canvas props. */
+type BloubBotProps = AvatarOptions & {
+  /** CSS classes on the canvas. */
+  className?: string | undefined;
+  /** Inline styles on the canvas. Use size for the display dimensions. */
+  style?: CSSProperties | undefined;
+  /** Exposes the mounted canvas and playback controls. */
+  ref?: Ref<AvatarHandle> | undefined;
+};
 
-interface FlatOptions extends Omit<AvatarProps, 'cut'> {
-  /** Replace the body, eyes, particles and badge. Orbit paths still surround this layer. */
-  layer?: (context: BotLayerContext) => ReactNode
-  /** Access the SVG element, `seek` and `renderAt` through a `BloubBotRef`. */
-  ref?: Ref<BloubBotRef>
-  /** CSS class names applied to the root SVG. */
-  className?: string
-  /** Inline styles applied to the root SVG. */
-  style?: CSSProperties
-}
+/** Render an avatar in a single transparent canvas. */
+function BloubBot({ className, style, ref, ...options }: BloubBotProps) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const player = useRef<MountedAvatar>(null);
 
-/** Appearance, playback controls and event handlers for the React avatar. */
-type BloubBotProps = InputProps<FlatOptions>
+  useLayoutEffect(() => {
+    if (player.current) {
+      player.current.update(options);
+    } else {
+      player.current = mountAvatar(canvas.current!, options);
+    }
+  });
 
-/** Renders an animated SVG avatar with a flat body or a custom layer. */
-function BloubBot(input: BloubBotProps): ReactElement {
-  const props = useMemo(() => definedOptions(input), [input])
-  const [player] = useState(() => createPlayer(props))
-  const { element, attach, frame } = usePlayer(props, player)
-  const uid = useId()
+  useLayoutEffect(() => {
+    return () => {
+      player.current?.destroy();
+      player.current = null;
+    };
+  }, []);
 
   useImperativeHandle(
-    props.ref,
+    ref,
     () => ({
-      svg: element.current!,
-      seek: player.seek,
-      renderAt: player.renderAt,
+      canvas: canvas.current!,
+      replay: () => player.current?.replay(),
+      play: (action, direction) => player.current?.play(action, direction),
     }),
-    [player, element],
-  )
+    [],
+  );
 
-  return renderAvatar<ReactNode, ReactElement>(
-    createElement,
-    props,
-    player,
-    frame,
-    uid,
-    {
-      ref: attach,
-      className: props.className,
-      style: props.style,
-    },
-    props.layer,
-  )
+  return <canvas ref={canvas} className={className} style={style} />;
 }
 
-export { BloubBot }
-export type { BloubBotProps, BloubBotRef, BotLayerContext }
+export { BloubBot };
+export type { BloubBotProps };

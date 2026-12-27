@@ -1,0 +1,26 @@
+import QuickStart from "@/features/docs/examples/start";
+
+The avatar player requires WebGL 2. Choose **Vanilla** to use [`mountAvatar`](/docs/player/) without a framework, or use [`BloubBot`](/docs/component/) in React, Vue, Svelte, or Solid.
+
+## Installation
+
+Select a tab to see the installation command and example for your app. Each component package includes Bloub Core as a dependency.
+
+<QuickStart locale={props.locale} client:load>
+
+## First avatar
+
+Switch between **Idle** and **Thinking**. The cloud looks up when `state` changes from `"idle"` to `"think"`.
+
+</QuickStart>
+
+In your app, update [`state`](/docs/states/) as the agent’s activity changes. To make the avatar wink once, call [`play("wink")`](/docs/controls/).
+
+## Framework versions [#framework-versions]
+
+| Framework | Required dependencies                        |
+| --------- | -------------------------------------------- |
+| React     | `react` `^19.0.0`                            |
+| Vue       | `vue` `^3.5.2`                               |
+| Svelte    | `svelte` `^5.56.4`                           |
+| Solid     | `solid-js` `^2.0.0`, `@solidjs/web` `^2.0.0` |

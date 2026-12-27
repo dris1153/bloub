@@ -1,0 +1,8 @@
+---
+import { chapterPaths } from "@/features/docs/chapters";
+import Document from "@/features/docs/Document.astro";
+
+export const getStaticPaths = chapterPaths;
+---
+
+<Document id={Astro.props.id} />

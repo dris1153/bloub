@@ -1,0 +1,24 @@
+`defineExpression(options)` 基于预设或面部对象创建 `CustomExpression`。示例从困倦表情出发，拉宽眼距，让两只眼睛向不同方向倾斜。
+
+<Snippet name="define-expression" />
+
+## ExpressionOptions [#expressionoptions]
+
+| 参数        | 说明                                                          |
+| ----------- | ------------------------------------------------------------- |
+| from        | 基础[表情](/zh/docs/expressions/)或面部对象，默认为 `natural` |
+| gap         | 眼距，单位为参考半径，大于 0 且不超过 2                       |
+| gaze        | 覆盖部分 `yaw`、`pitch`、`roll`，单位为度                     |
+| both        | 对双眼应用同一组 [EyeShape](/zh/docs/geometry/#eyeshape) 字段 |
+| left, right | 最后分别覆盖画面左眼、右眼的字段                              |
+| name        | 调试名称，默认为 `custom`                                     |
+
+将结果传给播放器的 `expression` 或引擎的 `face`。播放器的 [view](/zh/docs/gaze/) 可以单独改变基础视线，保留当前表情。
+
+## 动作倍率 [#motion]
+
+`motion.durationScale` 设置动作时长倍率，必须为正数。`motion.amplitude` 设置动作幅度倍率，可以为零。自定义动作通过 [adapt](/zh/docs/define-action/#actionoptions) 启用这些倍率。
+
+## 眨眼 [#blink]
+
+`blink(eye, side)` 为 `left` 或 `right` 返回完整的闭眼 [EyeShape](/zh/docs/geometry/#eyeshape)。眨眼时引擎会逐渐过渡到该眼形。派生表情默认继承基础表情的风格，也可单独覆盖。

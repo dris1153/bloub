@@ -1,0 +1,40 @@
+Import `defineMaterial` from your component package or, in Vanilla, from `@meowsora/bloub-core/player`. This material adds green to the body while you press the canvas. The built-in `paint` helpers draw the current silhouette and eyes.
+
+<Snippet name="define-material" />
+
+## Parameters [#parameters]
+
+Every material definition requires `create`. Optional `name` labels the definition for debugging. Set `contact: true` to receive pointer input.
+
+Without `defaults`, the result is a `CustomMaterial`. Supplying `defaults` returns a `ConfiguredMaterial` with `.with(patch)`. Only declared keys are accepted. Changing those values reuses the renderer and the avatar’s instance.
+
+TypeScript infers the parameter type from `defaults`. For an explicit annotation, use `MaterialDefinition` without parameters or `MaterialDefinition<P>` with a required `defaults` object of type `P`.
+
+## create [#create]
+
+The player calls `create({ gl, onDispose })` synchronously for each device. This `MaterialContext` supplies a WebGL 2 context. Return a `MaterialRenderer` with `drawBody`. Register cleanup as soon as you allocate a resource. If initialization fails, registered callbacks still run in reverse order.
+
+## drawBody [#drawbody]
+
+Draw the body and eyes in this callback. Each `BodyInput` belongs to one frame.
+
+| Input             | Meaning                                                                                |
+| ----------------- | -------------------------------------------------------------------------------------- |
+| paint             | `Paint` provides `body(rgb)` and `eyes(rgb)`                                           |
+| colors            | `AvatarColors` has `body` and `eyes`, each an `Rgb` triple with components from 0 to 1 |
+| frame             | Read-only [projected frame](/docs/frame/). The eye list may be empty                   |
+| options, instance | Current parameter values and an identity for per-avatar resources                      |
+| clock, still      | Playback seconds and a flag to suspend simulation                                      |
+| size              | Side length in CSS pixels                                                              |
+| pixel, viewExtent | Reference radii per buffer pixel and across the short canvas side                      |
+| contact           | `{ x, y, pressed }` relative to the center, or `null` when inactive                    |
+
+The context may be shared. Bind your own WebGL resources and use premultiplied alpha. Rebind them after using `paint`. Load trusted rendering code only.
+
+## Cleanup [#cleanup]
+
+Use `release(instance)` for per-avatar resources when replacing a material, replaying, destroying an avatar or losing the context. After the last user leaves, the renderer calls `dispose()` if provided, then runs the registered cleanup callbacks. Recreate device resources after context recovery.
+
+## Error recovery [#errors]
+
+`onMaterialError({ material, phase, cause })` reports a `MaterialError` during `load`, `create`, `draw`, `release` or `dispose`. If a new material fails, the player tries the last successful choice and falls back to `flat` if needed. Call [replay()](/docs/player/#replay) to retry the requested material. Use [onRenderStatus](/docs/options/#callbacks) to monitor the canvas.

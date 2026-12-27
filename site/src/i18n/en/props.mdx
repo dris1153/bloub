@@ -1,0 +1,22 @@
+`BloubBotProps` extends [AvatarOptions](/docs/options/) with canvas styling. Use your framework’s ref mechanism to get an [AvatarHandle](/docs/controls/), then read `handle.canvas` to access the canvas element.
+
+## Styles and refs [#bindings]
+
+| Framework | CSS class   | `style` value           | Getting the handle                                     |
+| --------- | ----------- | ----------------------- | ------------------------------------------------------ |
+| React     | `className` | Object                  | Pass a `useRef` object to `ref` and read `bot.current` |
+| Vue       | `class`     | String, object or array | Use `useTemplateRef` and read `bot.value` in script    |
+| Svelte    | `class`     | String                  | Bind the component instance with `bind:this`           |
+| Solid     | `class`     | String or object        | Receive the handle in a `ref` callback                 |
+
+React and Solid accept `ref` as a component prop. Vue and Svelte handle template refs and `bind:this` directly on the component tag.
+
+In Vue templates, use `@render-status` and `@material-error` to bind the [rendering callbacks](/docs/options/#callbacks).
+
+## Accessing the canvas [#canvas]
+
+This example sets a class and a background color on the canvas. Click the button to scroll the avatar into view.
+
+<Snippet name="props" />
+
+In Vanilla, set the class and styles directly on the canvas you pass to [mountAvatar](/docs/player/).

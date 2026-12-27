@@ -1,0 +1,46 @@
+`createEngine(options?)` 返回 `AvatarEngine`。自行提供时钟，无需 DOM 或 WebGL 即可采样动画。同一时间轴使用递增或相等的有限秒数，非有限时间会抛出 `RangeError`。
+
+在任何框架中都可以从 `@meowsora/bloub-core` 导入引擎。若只需要显示头像，[BloubBot](/zh/docs/component/) 和 [mountAvatar](/zh/docs/player/) 会自动管理时钟和绘制。
+
+<Snippet name="engine" />
+
+## EngineOptions [#engineoptions]
+
+| 参数                                      | 类型          | 默认值       |
+| ----------------------------------------- | ------------- | ------------ |
+| [state](/zh/docs/states/)                 | StateValue    | idle         |
+| [shape](/zh/docs/geometry/#shapegeometry) | ShapeGeometry | 圆形几何数据 |
+| [face](/zh/docs/geometry/#face)           | Face          | 自然表情     |
+| now                                       | number        | 0 秒         |
+
+## setState [#setstate]
+
+`engine.setState(state, now)` 结束当前动作，过渡到指定循环。重复设置相同状态会重播。可传入状态 ID 或[自定义状态](/zh/docs/define-state/)。
+
+## play [#play]
+
+`engine.play(action, now, direction?)` 在指定时间触发[单次动作](/zh/docs/actions/)。可用 `left` 或 `right` 指定方向。新动作会打断前一次动作，`speak` 下重复点头除外。休眠时忽略动作。
+
+## setShape [#setshape]
+
+`engine.setShape(shape, now)` 平滑过渡到指定的[形状对象](/zh/docs/define-shape/)。可以从 `SHAPES` 选择一项，也可传入自定义几何数据。
+
+## setFace [#setface]
+
+`engine.setFace(face, now)` 平滑过渡到指定的[面部对象](/zh/docs/define-expression/)。可以单独改变视线，保留当前表情。需要按固定尺寸校正眼形时使用 [expressionAt](/zh/docs/expression-at/)。
+
+## setLook [#setlook]
+
+`engine.setLook(look)` 接受部分 `Look` 字段。每次调用时，省略的字段恢复默认值。调用 `engine.setLook()` 可以重置全部字段。选择[支持跟随的状态](/zh/docs/states/#behavior-cycles)来控制注视方向。
+
+- `yaw` 和 `pitch` 分别表示目标水平角和俯仰角，均默认为 0 度。
+- `mix` 默认为 0，保留基础视线，设为 1 时采用目标方向。`spin` 从混合后的水平角中减去指定度数，默认为 0。
+- `wander` 和 `blink` 分别控制视线游移和眨眼强度，范围为 0 到 1，均默认为 1。
+
+## setLevel [#setlevel]
+
+`engine.setLevel(level?, now?)` 设置 0 到 1 的[语音强度](/zh/docs/level/)。接入音量后调用 `engine.setLevel()`，音量会平滑降到零。时间默认为上一次采样的时刻。
+
+## sample [#sample]
+
+`engine.sample(now, size?)` 返回 [Frame](/zh/docs/frame/)。传入以 CSS 像素为单位的显示边长，可在姿态合成后校正眼形。`size` 必须是大于零的有限数值。已使用 `expressionAt` 校正时请省略尺寸。

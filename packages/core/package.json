@@ -1,11 +1,12 @@
 {
   "name": "@meowsora/bloub-core",
-  "version": "3.0.0-rc.2",
-  "description": "Bloub animation engine and browser playback runtime.",
-  "homepage": "https://bloub.meowsora.com/",
-  "bugs": {
-    "url": "https://github.com/meowsora/bloub/issues"
-  },
+  "description": "WebGL 2 player and animation engine for AI agent avatars.",
+  "keywords": [
+    "ai-agent",
+    "avatar",
+    "webgl"
+  ],
+  "homepage": "https://bloub.meowsora.com/docs/",
   "license": "MIT",
   "repository": {
     "type": "git",
@@ -20,15 +21,10 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": "./dist/index.js",
-    "./runtime": "./dist/runtime/index.js",
-    "./internal": "./dist/internal.js",
-    "./dom": "./dist/dom/index.js"
-  },
-  "publishConfig": {
-    "access": "public"
+    "./player": "./dist/player/index.js"
   },
   "scripts": {
-    "build": "node ../../tools/build.ts",
-    "prepack": "pnpm build"
+    "build": "tsc -b",
+    "check": "tsc --emitDeclarationOnly"
   }
 }

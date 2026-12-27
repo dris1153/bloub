@@ -1,0 +1,19 @@
+`expressionAt(expression, view, size)` 返回按固定显示尺寸校正的面部数据。可用于生成缩略图，或查看特定尺寸下的眼形。
+
+<Snippet name="expression-at" />
+
+## 参数 [#inputs]
+
+| 参数       | 取值                                                                                         |
+| ---------- | -------------------------------------------------------------------------------------------- |
+| expression | 从 `EXPRESSIONS` 取得的面部对象，或 [defineExpression](/zh/docs/define-expression/) 的返回值 |
+| view       | [视线预设](/zh/docs/gaze/)或部分 `{ yaw, pitch, roll }`，单位为度                            |
+| size       | 边长，单位为 CSS 像素，必须为有限正数                                                        |
+
+第一个参数需要面部对象。使用 `smile` 等预设时，先从 `EXPRESSIONS` 查出对应对象。返回结果保留表情风格，并调整视线、眼睛尺寸和眼距。
+
+## 尺寸校正 [#sizing]
+
+尺寸越小，细眼睑越需要适当加粗。示例已按 32 像素校正，因此调用 `sample(0)` 时省略尺寸。
+
+如果动画的显示尺寸会变化，请将原始面部对象交给 [createEngine](/zh/docs/engine/)，改用 [sample(now, size)](/zh/docs/frame/) 按最终姿态和缩放校正。每帧只校正一次。

@@ -1,0 +1,28 @@
+`defineShape(options)` builds a reusable `CustomShape`. The example varies the radius five times around the circle to form petals.
+
+<Snippet name="define-shape" />
+
+## Outline [#outline]
+
+Choose exactly one input in `ShapeOptions`.
+
+- `radius(angle)` returns the distance to the outer edge. The angle starts on the positive X axis and increases clockwise in radians. The function runs at 512 evenly spaced angles.
+- `radii` supplies an array of samples in the same order. Bloub resamples them to 512 directions.
+
+Radii must be finite and nonnegative. At least one radius must remain positive after resampling. The reference circle has a radius of 1.
+
+## Placement [#placement]
+
+| Option    | Default      | Effect                                                               |
+| --------- | ------------ | -------------------------------------------------------------------- |
+| zoom      | 1            | Positive scale                                                       |
+| shiftY    | 0            | Move the whole shape down for positive values                        |
+| faceY     | 0            | Offset the eye baseline                                              |
+| travel    | [0.74, 0.68] | Limit horizontal and vertical eye movement                           |
+| safeRadii | Estimated    | Set an inner boundary for the eyes                                   |
+| color     | ink          | Default [color](/docs/colors/) when the player has no color override |
+| name      | custom       | Debugging label                                                      |
+
+## Reuse [#reuse]
+
+Pass the result as `shape` to [BloubBot](/docs/component/), [mountAvatar](/docs/player/) or [createEngine](/docs/engine/). The player applies the color. The engine uses the [geometry](/docs/geometry/#shapegeometry) for sampling. Create a new object to change the outline.

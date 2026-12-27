@@ -1,31 +1,51 @@
-<script lang="ts">
-  import { untrack } from 'svelte'
-  import { definedOptions, snapshotCycle } from '@meowsora/bloub-core/runtime'
-  import { createFlatDom } from '@meowsora/bloub-core/dom'
-  import type { FlatOptions } from '@meowsora/bloub-core/dom'
-  import type { BloubBotProps } from '../props.js'
-  import { renderSvg } from './runtime.js'
+<script module lang="ts">
+  import type { ActionDirection, ActionValue } from "@meowsora/bloub-core";
+  import { DEFAULT_SIZE, mountAvatar } from "@meowsora/bloub-core/player";
+  import type { AvatarOptions, MountedAvatar } from "@meowsora/bloub-core/player";
+  import { onDestroy } from "svelte";
+  import type { HTMLCanvasAttributes } from "svelte/elements";
 
-  const props: BloubBotProps = $props()
-  const id = $props.id()
-
-  const options = $derived.by(() => {
-    const { class: className, cycle, ...rest } = props
-    return definedOptions<FlatOptions>({ ...rest, className, cycle: snapshotCycle(cycle) })
-  })
-
-  const initial = untrack(() => options)
-  const avatar = createFlatDom(initial, 'svelte-' + id)
-  const { seek, renderAt } = avatar
-  const view = renderSvg(avatar, initial)
-  const svg = $derived(view.svg)
-
-  $effect(() => {
-    const next = options
-    untrack(() => view.update(next))
-  })
-
-  export { svg, seek, renderAt }
+  /** Avatar options and canvas styles. */
+  export type BloubBotProps = AvatarOptions & Pick<HTMLCanvasAttributes, "class" | "style">;
 </script>
 
-{@render view.root()}
+<script lang="ts">
+  const props: BloubBotProps = $props();
+  const side = $derived((props.size ?? DEFAULT_SIZE) + "px");
+  let canvas: HTMLCanvasElement;
+  let player: MountedAvatar | undefined;
+
+  $effect(() => {
+    const options = { ...props };
+    delete options.class;
+    delete options.style;
+
+    if (player) {
+      player.update(options);
+    } else {
+      player = mountAvatar(canvas, options);
+    }
+  });
+
+  onDestroy(() => player?.destroy());
+
+  /** Trigger a one-shot gesture. */
+  function play(action: ActionValue, direction?: ActionDirection) {
+    player?.play(action, direction);
+  }
+
+  /** Restart playback without changing the pause setting. */
+  function replay() {
+    player?.replay();
+  }
+
+  export { canvas, play, replay };
+</script>
+
+<canvas
+  bind:this={canvas}
+  class={props.class}
+  style={props.style}
+  style:width={side}
+  style:height={side}
+></canvas>

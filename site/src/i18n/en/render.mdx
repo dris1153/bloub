@@ -1,0 +1,12 @@
+Use `onRenderStatus(status, cause?)` for transitions between rendering states and [onMaterialError](/docs/define-material/#errors) for recoverable material failures.
+
+| RenderStatus  | Meaning                                        |
+| ------------- | ---------------------------------------------- |
+| `ready`       | First frame rendered, including after recovery |
+| `lost`        | Context lost, waiting for recovery             |
+| `unavailable` | WebGL 2 could not be initialized               |
+| `error`       | Rendering failed                               |
+
+<Snippet name="render" />
+
+The player accounts for pixel density up to 4096 pixels per side. Hidden pages and offscreen avatars stop rendering. Updates are combined into one draw per display frame.

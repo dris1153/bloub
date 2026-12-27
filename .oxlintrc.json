@@ -1,7 +1,85 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "react", "import"],
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "jsdoc"
+  ],
   "categories": {
     "correctness": "error"
-  }
+  },
+  "rules": {
+    "curly": "error",
+    "eqeqeq": "error",
+    "no-empty": "error",
+    "no-multi-assign": "error",
+    "no-return-assign": [
+      "error",
+      "always"
+    ],
+    "no-shadow": "error",
+    "prefer-const": "error",
+    "import/consistent-type-specifier-style": "error",
+    "import/exports-last": "error",
+    "import/first": "error",
+    "import/group-exports": "error",
+    "import/newline-after-import": "error",
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-self-import": "error",
+    "typescript/ban-ts-comment": "error",
+    "typescript/consistent-type-assertions": [
+      "error",
+      {
+        "objectLiteralTypeAssertions": "never",
+        "arrayLiteralTypeAssertions": "never"
+      }
+    ],
+    "typescript/consistent-type-definitions": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": [
+        "packages/**"
+      ],
+      "rules": {
+        "no-console": [
+          "error",
+          {
+            "allow": [
+              "warn",
+              "error"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "packages/core/**",
+        "packages/react/**",
+        "packages/vue/**",
+        "packages/solid/**"
+      ],
+      "rules": {
+        "import/no-default-export": "error"
+      }
+    },
+    {
+      "files": [
+        "packages/react/**",
+        "site/**"
+      ],
+      "plugins": [
+        "react"
+      ],
+      "rules": {
+        "react/rules-of-hooks": "error"
+      }
+    }
+  ]
 }

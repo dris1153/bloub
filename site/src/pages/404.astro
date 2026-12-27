@@ -1,0 +1,17 @@
+---
+import { currentLocale, languages } from "../i18n";
+import Site from "../layouts/Site.astro";
+
+const t = languages[currentLocale(Astro.currentLocale)];
+---
+
+<Site page="404">
+  <main class="grid min-h-[80dvh] place-content-center gap-4 text-center">
+    <h1>404</h1>
+    <p>{t.missing}</p>
+
+    <a class="underline underline-offset-4" href={t.base + "/"}>
+      {t.back}
+    </a>
+  </main>
+</Site>

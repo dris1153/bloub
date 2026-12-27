@@ -1,0 +1,13 @@
+import Gestures from "@/features/docs/examples/gestures";
+
+通过 [`AvatarHandle`](/zh/docs/controls/) 调用 `play(action, direction?)`，可以在当前状态动画上叠加单次动作。新动作会替换正在播放的动作。在 `speak` 状态下，点头结束前会忽略重复的点头请求。要让头像跟随语音重音点头，可使用[重音点头](/zh/docs/level/#speech)。暂停、隐藏或休眠时，播放器会忽略单次动作。
+
+<Gestures locale={props.locale} client:visible />
+
+## 动作列表 [#gestures]
+
+<Catalog t={props.t} name="actions" />
+
+表中为基础时长。[`action.durationFor(face)`](/zh/docs/motion/#gestures) 根据触发动作时的表情返回实际时长，单位为秒。`glance`、`peek` 和 `shake` 可以指定 `left` 或 `right`，省略时自动选边。眨单眼保持当前视线。自定义动作使用 [defineAction](/zh/docs/define-action/)。
+
+在[动画组合](/zh/docs/compose/)中比较触发动作前后的变化。

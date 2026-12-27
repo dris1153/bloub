@@ -1,0 +1,9 @@
+`BloubBot` 是 React、Vue、Svelte 和 Solid 的 AI Agent 动态头像组件。它会创建透明的 WebGL 2 画布，在属性变化时更新播放器，在组件卸载时释放资源。
+
+应用通过 `isThinking` 在思考（`think`）和待机（`idle`）之间切换。切换状态时保持组件挂载即可。
+
+<Snippet name="component" />
+
+用 [`AvatarOptions`](/zh/docs/options/) 自定义头像。通过[组件引用](/zh/docs/props/#bindings)可以[触发单次动作或重播动画](/zh/docs/controls/)。
+
+Vanilla 示例见 [`mountAvatar`](/zh/docs/player/)。
