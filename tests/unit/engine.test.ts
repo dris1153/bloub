@@ -39,6 +39,28 @@ test("interrupting a shape transition preserves the visible outline", () => {
   expect(avatar.sample(1).body.radii).toEqual(target.radii);
 });
 
+test("writing to an interrupted shape's outline cannot change later frames", () => {
+  const avatar = createEngine();
+  const control = createEngine();
+  const small = defineShape({ radii: [0.5] });
+  const large = defineShape({ radii: [1] });
+  const step = APPEARANCE_DURATION / 2;
+  avatar.setShape(small, 0);
+  control.setShape(small, 0);
+
+  for (const [index, target] of [large, small].entries()) {
+    const time = (index + 1) * step;
+    avatar.setShape(target, time);
+    control.setShape(target, time);
+    const outline = avatar.sample(time).body.radii;
+    const written = Reflect.set(outline, 0, 0);
+
+    expect(avatar.sample(time).body.radii).toBe(outline);
+    expect(avatar.sample(time + step)).toEqual(control.sample(time + step));
+    expect(written).toBe(false);
+  }
+});
+
 test("a state change during a hop blends from the visible pose into the new loop", () => {
   const avatar = createEngine();
   avatar.play("hop", 0);
