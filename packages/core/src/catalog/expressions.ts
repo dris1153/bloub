@@ -173,6 +173,7 @@ function resolveExpression(value: ExpressionValue): Face | undefined {
     return findExpression(value);
   }
   return value &&
+    typeof value === "object" &&
     Number.isFinite(value.gap) &&
     value.gap > 0 &&
     value.gap <= MAX_EYE_GAP &&
@@ -270,7 +271,6 @@ function expressionAt(expression: ExpressionValue, view: ViewValue, size: number
 export {
   EXPRESSIONS,
   DEFAULT_EXPRESSION,
-  findExpression,
   expressionAt,
   expressionView,
   defineExpression,

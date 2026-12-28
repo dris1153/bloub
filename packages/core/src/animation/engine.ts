@@ -1,8 +1,9 @@
 import { DEFAULT_EXPRESSION, resolveExpression } from "../catalog/expressions.js";
 import type { ExpressionValue } from "../catalog/expressions.js";
-import { DEFAULT_SHAPE, resolveShape } from "../catalog/shapes.js";
+import { DEFAULT_SHAPE, shapeSource } from "../catalog/shapes.js";
 import type { ShapeValue } from "../catalog/shapes.js";
 import type { Frame } from "../drawing.js";
+import { fitShape } from "../geometry/shape.js";
 import type { ActionDirection } from "../states/define.js";
 import { NATURAL_LOOK } from "../states/gaze.js";
 import type { Look } from "../states/gaze.js";
@@ -58,7 +59,7 @@ function createEngine(options: EngineOptions = {}): AvatarEngine {
   const engine = createPlaybackEngine({
     state: resolveState(state),
     face: checkFace(face),
-    shape: resolveShape(shape).shape,
+    shape: fitShape(shapeSource(shape)),
     now,
   });
 
@@ -71,7 +72,7 @@ function createEngine(options: EngineOptions = {}): AvatarEngine {
       engine.play(resolveAction(id, direction), checkNumber(time, "time"), direction);
     },
     setShape: (value, time) =>
-      engine.setShape(resolveShape(value).shape, checkNumber(time, "time")),
+      engine.setShape(fitShape(shapeSource(value)), checkNumber(time, "time")),
     setFace: (value, time) => engine.setFace(checkFace(value), checkNumber(time, "time")),
     setLook(fields = {}) {
       checkFields(fields, Object.keys(NATURAL_LOOK), "look");

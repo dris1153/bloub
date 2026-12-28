@@ -128,14 +128,20 @@ function defineShape(options: ShapeOptions): CustomShape {
   });
 }
 
-function resolveShape(value: ShapeValue) {
+/** Resolve a preset or raw geometry without reading player-only color settings. */
+function shapeSource(value: ShapeValue) {
   const body: (ShapeGeometry & { readonly color?: ColorValue }) | undefined =
     typeof value === "string" ? findShape(value) : value;
   if (!body || typeof body !== "object") {
     throw new TypeError("Invalid shape");
   }
+  return body;
+}
+
+function resolveShape(value: ShapeValue) {
+  const body = shapeSource(value);
   return { shape: fitShape(body), color: body.color ?? DEFAULT_COLOR };
 }
 
-export { SHAPES, DEFAULT_SHAPE, findShape, defineShape, resolveShape };
+export { SHAPES, DEFAULT_SHAPE, shapeSource, defineShape, resolveShape };
 export type { ShapeId, Shape, ShapeValue, ShapeOptions, CustomShape };
