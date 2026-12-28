@@ -24,3 +24,22 @@ test("patches keep the distinction between a shape default and an explicit color
   expect(cleared.scene.colors).toEqual(resolveOptions({ shape: "ghost" }).scene.colors);
   expect(cleared.scene.colors).not.toEqual(start.scene.colors);
 });
+
+test("mount and update capture getter-backed options for later patches", () => {
+  let size = 96;
+  class Options {
+    get size() {
+      return size;
+    }
+  }
+
+  const input = new Options();
+  const initial = resolveOptions(input);
+  size = 128;
+  const replaced = resolveOptions(input, initial);
+  size = 0;
+
+  expect(initial.scene.size).toBe(96);
+  expect(resolveOptions({ theme: "dark" }, replaced, "patch").scene.size).toBe(128);
+  expect(() => resolveOptions(input, replaced)).toThrow(RangeError);
+});

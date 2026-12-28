@@ -52,7 +52,7 @@ interface Scene {
 
 interface ResolvedOptions {
   /** Keep the selection before defaults such as the shape's color are applied. */
-  readonly source: AvatarOptions;
+  readonly source: Readonly<AvatarOptions>;
   readonly scene: Scene;
   readonly level: number | undefined;
   readonly speech: SpeechTiming | undefined;
@@ -116,7 +116,14 @@ function resolveOptions(
   mode: "replace" | "patch" = "replace",
 ): ResolvedOptions {
   checkFields(input, FIELDS, "avatar");
-  const options = mode === "patch" ? { ...previous?.source, ...input } : { ...input };
+  const options: AvatarOptions = mode === "patch" ? { ...previous?.source } : {};
+  // Read each supplied field once, including getters on the caller's prototype.
+  for (const key of FIELDS) {
+    if (key in input) {
+      Reflect.set(options, key, Reflect.get(input, key));
+    }
+  }
+
   const { level, speech, onRenderStatus, onMaterialError } = options;
   if (onRenderStatus !== undefined && typeof onRenderStatus !== "function") {
     throw new TypeError("Expected an onRenderStatus function");
