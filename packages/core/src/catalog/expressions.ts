@@ -39,15 +39,15 @@ const expressions = [
   { id: "firm", ...createFace([0, 1, 0], 0.732, eyePair(0.422, 0.16, 33, 0, 0.03)) },
   { id: "drowsy", ...createFace([-5, -10, 5], 0.644, eyePair(0.42, 0.144, 0, -0.05, 0.115)) },
 ] as const;
-/** Fixed camera angles in degrees. */
+/** Fixed camera angles in degrees, shared by every expression using the same view. */
 const views = {
-  center: { yaw: 0, pitch: 0, roll: 0 },
-  up: { yaw: 28.49, pitch: 28.62, roll: -13 },
-  side: { yaw: -30, pitch: 3, roll: 4 },
+  center: Object.freeze({ yaw: 0, pitch: 0, roll: 0 }),
+  up: Object.freeze({ yaw: 28.49, pitch: 28.62, roll: -13 }),
+  side: Object.freeze({ yaw: -30, pitch: 3, roll: 4 }),
 };
 
 /** Resting faces before view and size adjustments. */
-const EXPRESSIONS: readonly Expression[] = expressions;
+const EXPRESSIONS: readonly Expression[] = Object.freeze(expressions.map(freezeExpression));
 /** Resting expression when none is selected. */
 const DEFAULT_EXPRESSION = "natural" satisfies ExpressionId;
 
@@ -88,6 +88,15 @@ interface Style extends MotionStyle {
 interface CustomExpression extends Face {
   readonly name: string;
   readonly [STYLE]: Style;
+}
+
+/** Freeze only geometry created for a preset or a new custom definition. */
+function freezeExpression<T extends Face>(expression: T) {
+  Object.freeze(expression.gaze);
+  Object.freeze(expression.eyes[0]);
+  Object.freeze(expression.eyes[1]);
+  Object.freeze(expression.eyes);
+  return Object.freeze(expression);
 }
 
 function styleOf(face: Face): Style | undefined {
@@ -222,8 +231,8 @@ function defineExpression(options: ExpressionOptions): CustomExpression {
   };
   const direction = patchGaze(base.gaze, gaze);
   const eyes: Face["eyes"] = [
-    Object.freeze(patchEye(base.eyes[0], both, left)),
-    Object.freeze(patchEye(base.eyes[1], both, right)),
+    patchEye(base.eyes[0], both, left),
+    patchEye(base.eyes[1], both, right),
   ];
   const gap = checkNumber(
     options.gap === undefined ? base.gap : options.gap,
@@ -231,12 +240,12 @@ function defineExpression(options: ExpressionOptions): CustomExpression {
     Number.MIN_VALUE,
     MAX_EYE_GAP,
   );
-  return Object.freeze({
+  return freezeExpression({
     name: options.name ?? "custom",
     [STYLE]: Object.freeze(style),
-    gaze: Object.freeze(direction),
+    gaze: direction,
     gap,
-    eyes: Object.freeze(eyes),
+    eyes,
   });
 }
 
