@@ -93,3 +93,20 @@ test("invalid geometry and styles fail before drawing", () => {
     expect(() => read(triangle, style as PathStyle)).toThrow();
   }
 });
+
+test("path coordinates accept signed decimals and exponents", () => {
+  const read = createPathReader();
+  const path = read("M-.5,+.25 L1e2,-2.5E-1", { stroke });
+  expect(path.points).toEqual([
+    { x: -0.5, y: 0.25 },
+    { x: 100, y: -0.25 },
+  ]);
+});
+
+test.each(["M0 0 L5,", "M0 0 C1 2 3 4 5,", "M0 0 L0x10 1", "M0 0 L1 0b10", "M0 0 L1e400 1"])(
+  "rejects invalid coordinates in %s",
+  (data) => {
+    const read = createPathReader();
+    expect(() => read(data, { stroke })).toThrow(/coordinate/);
+  },
+);
