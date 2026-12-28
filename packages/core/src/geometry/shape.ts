@@ -75,6 +75,10 @@ function fitShape(shape: ShapeGeometry): FittedShape {
 
 function blendShapes(from: FittedShape, to: FittedShape, t: number): FittedShape {
   if (from === to || t === 0) {
+    // An interrupted transition can retain an intermediate blend as its starting shape.
+    if (!outlines.has(from)) {
+      outlines.set(from, Object.freeze([...from.radii]));
+    }
     return from;
   }
   if (t === 1) {
