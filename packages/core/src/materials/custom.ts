@@ -38,11 +38,16 @@ interface MaterialRenderer<P extends object = object> {
   dispose?(): void;
 }
 
-interface MaterialSource<P extends object> {
+type CreateRenderer<P extends object> = (context: MaterialContext) => MaterialRenderer<P>;
+
+/** Use a direct callback for drawing or a factory for device resources. */
+type MaterialSource<P extends object> = {
   readonly name?: string;
   readonly contact?: boolean;
-  create(context: MaterialContext): MaterialRenderer<P>;
-}
+} & (
+  | { drawBody: MaterialRenderer<P>["drawBody"]; create?: never }
+  | { create: CreateRenderer<P>; drawBody?: never }
+);
 
 type MaterialDefinition<P extends object = never> = [P] extends [never]
   ? MaterialSource<object> & { readonly defaults?: never }
@@ -69,7 +74,7 @@ interface MaterialError {
   readonly cause: unknown;
 }
 
-function customFactory<P extends object>(create: MaterialSource<P>["create"]): SurfaceFactory {
+function customFactory<P extends object>(create: CreateRenderer<P>): SurfaceFactory {
   return (gl, primitives) => {
     const boundary = createBoundary(gl, primitives);
     const painter = createPainter(gl, primitives);
@@ -164,12 +169,16 @@ function defineMaterial(definition: MaterialDefinition): CustomMaterial;
 function defineMaterial<P extends object>(
   definition: MaterialSource<P> & { defaults?: P },
 ): CustomMaterial {
-  checkDefinition(definition, ["name", "defaults", "create", "contact"], "material");
-  const { name = "custom", contact = false, defaults, create } = definition;
-  if (typeof contact !== "boolean" || typeof create !== "function") {
-    throw new TypeError("Expected a material create function and optional contact flag");
+  checkDefinition(definition, ["name", "defaults", "create", "drawBody", "contact"], "material");
+  const { name = "custom", contact = false, defaults, create, drawBody } = definition;
+  if (typeof contact !== "boolean") {
+    throw new TypeError("Expected a boolean material contact flag");
   }
-  const factory = customFactory(create);
+  const hasBoth = "drawBody" in definition && "create" in definition;
+  if (hasBoth || typeof (drawBody ?? create) !== "function") {
+    throw new TypeError("Expected exactly one material function, drawBody or create");
+  }
+  const factory = customFactory(drawBody ? () => ({ drawBody }) : create);
   const base = { type: "custom", name, contact, [FACTORY]: factory } as const;
   if (defaults === undefined) {
     return Object.freeze({ ...base, options: Object.freeze({}) });

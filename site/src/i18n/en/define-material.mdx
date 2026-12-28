@@ -4,11 +4,21 @@ Import `defineMaterial` from your component package or, in Vanilla, from `@meows
 
 ## Parameters [#parameters]
 
-Every material definition requires `create`. Optional `name` labels the definition for debugging. Set `contact: true` to receive pointer input.
+Use `drawBody` directly for drawing, or supply `create` for per-device setup and cleanup. Choose exactly one. Optional `name` labels the definition for debugging. Set `contact: true` to receive pointer input.
 
 Without `defaults`, the result is a `CustomMaterial`. Supplying `defaults` returns a `ConfiguredMaterial` with `.with(patch)`. Only declared keys are accepted. Changing those values reuses the renderer and the avatar’s instance.
 
 TypeScript infers the parameter type from `defaults`. For an explicit annotation, use `MaterialDefinition` without parameters or `MaterialDefinition<P>` with a required `defaults` object of type `P`.
+
+```ts
+const tint = defineMaterial({
+  drawBody({ paint, colors }) {
+    const [r, g, b] = colors.body;
+    paint.body([r, g, b * 0.8]);
+    paint.eyes(colors.eyes);
+  },
+});
+```
 
 ## create [#create]
 

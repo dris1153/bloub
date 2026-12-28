@@ -4,6 +4,25 @@ import { defineMaterial } from "../../packages/core/src/player/index.js";
 import type { BodyInput } from "../../packages/core/src/player/index.js";
 import { mount } from "../mount.js";
 
+test("a direct draw callback receives the current palette and reuses the avatar instance", async () => {
+  const draw = vi.fn();
+  const tint = defineMaterial({
+    defaults: { strength: 0.5 },
+    drawBody({ paint, colors, instance, options }) {
+      paint.body(colors.body);
+      paint.eyes(colors.eyes);
+      draw(instance, options.strength);
+    },
+  });
+  const avatar = await mount({ material: tint });
+  const instance = draw.mock.lastCall![0];
+  expect(draw).toHaveBeenCalledWith(instance, 0.5);
+
+  avatar.update({ material: tint.with({ strength: 1 }), paused: true });
+  await expect.poll(() => draw.mock.lastCall?.[1]).toBe(1);
+  expect(draw.mock.lastCall![0]).toBe(instance);
+});
+
 test("a failed material switch redraws the last working material", async () => {
   const drawBody = vi.fn();
   const material = defineMaterial({ create: () => ({ drawBody }) });
