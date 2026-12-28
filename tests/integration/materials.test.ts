@@ -121,3 +121,33 @@ test("destroying another avatar during release keeps the device alive through cl
   expect(cleanup).toHaveBeenCalledExactlyOnceWith(false);
   expect(context?.isContextLost()).toBe(true);
 });
+
+test("shared material resources stay live until all nested releases return", async () => {
+  const destroyNext = vi.fn();
+  const events: string[] = [];
+  const material = defineMaterial({
+    create({ gl, onDispose }) {
+      const buffer = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+      onDispose(() => {
+        gl.deleteBuffer(buffer);
+        events.push("cleanup");
+      });
+      return {
+        drawBody: vi.fn(),
+        release() {
+          destroyNext();
+          events.push(gl.isBuffer(buffer) ? "live" : "deleted");
+        },
+        dispose: () => events.push("dispose"),
+      };
+    },
+  });
+  const first = await mount({ material });
+  const second = await mount({ material });
+  const third = await mount({ material });
+  destroyNext.mockImplementationOnce(second.destroy).mockImplementationOnce(third.destroy);
+
+  first.destroy();
+  expect(events).toEqual(["live", "live", "live", "dispose", "cleanup"]);
+});
