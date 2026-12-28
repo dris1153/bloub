@@ -14,6 +14,8 @@ interface Expression extends Face {
 
 /** Eye properties accepted by patches and compared when updating the resting face. */
 const EYE_FIELDS = ["width", "height", "tilt", "open", "bend", "dy", "oval"] as const;
+/** Head angles in degrees that can be overridden independently. */
+const GAZE_FIELDS = ["yaw", "pitch", "roll"] as const;
 
 /** Resting gaze in degrees, center spacing and eye dimensions in reference radii. */
 const expressions = [
@@ -146,12 +148,27 @@ function validGaze(g: HeadGaze) {
   return !!g && Number.isFinite(g.yaw) && Number.isFinite(g.pitch) && Number.isFinite(g.roll);
 }
 
+/** Snapshot geometry that object spread would skip, leaving plain inputs untouched. */
+function ownGeometry<T extends object>(source: T, fields: readonly (keyof T)[]): T {
+  if (!source || typeof source !== "object") {
+    return source;
+  }
+  let copy: T | undefined;
+  for (const field of fields) {
+    if (field in source && !Object.prototype.propertyIsEnumerable.call(source, field)) {
+      copy ??= { ...source };
+      copy[field] = source[field];
+    }
+  }
+  return copy ?? source;
+}
+
 /** Check the requested geometry before a blend or a later override can mask bad input. */
 function patchEye(base: EyeShape, ...patches: Partial<EyeShape>[]): EyeShape {
   let result = base;
   for (const patch of patches) {
     checkFields(patch, EYE_FIELDS, "eye");
-    result = { ...result, ...patch };
+    result = { ...result, ...ownGeometry(patch, EYE_FIELDS) };
     if (!validEye(result)) {
       throw new RangeError("Invalid eye geometry");
     }
@@ -160,10 +177,19 @@ function patchEye(base: EyeShape, ...patches: Partial<EyeShape>[]): EyeShape {
 }
 
 function patchGaze(base: HeadGaze, patch: Partial<HeadGaze>): HeadGaze {
-  checkFields(patch, ["yaw", "pitch", "roll"], "gaze");
-  const result = { ...base, ...patch };
+  checkFields(patch, GAZE_FIELDS, "gaze");
+  const result = { ...base, ...ownGeometry(patch, GAZE_FIELDS) };
   if (!validGaze(result)) {
     throw new RangeError("Expected finite gaze angles");
+  }
+  return result;
+}
+
+/** Preserve subtype methods on a fresh face without modifying the original geometry. */
+function preservePrototype<T extends Face>(source: T, result: T): T {
+  const prototype = Object.getPrototypeOf(source);
+  if (prototype !== Object.prototype) {
+    Object.setPrototypeOf(result, prototype);
   }
   return result;
 }
@@ -172,18 +198,29 @@ function resolveExpression(value: ExpressionValue): Face | undefined {
   if (typeof value === "string") {
     return findExpression(value);
   }
-  return value &&
-    typeof value === "object" &&
-    Number.isFinite(value.gap) &&
-    value.gap > 0 &&
-    value.gap <= MAX_EYE_GAP &&
-    validGaze(value.gaze) &&
-    Array.isArray(value.eyes) &&
-    value.eyes.length === 2 &&
-    validEye(value.eyes[0]) &&
-    validEye(value.eyes[1])
-    ? value
-    : undefined;
+  if (!value || typeof value !== "object") {
+    return undefined;
+  }
+  const { gap, gaze, eyes } = value;
+  if (
+    !Number.isFinite(gap) ||
+    gap <= 0 ||
+    gap > MAX_EYE_GAP ||
+    !Array.isArray(eyes) ||
+    eyes.length !== 2
+  ) {
+    return undefined;
+  }
+  const direction = ownGeometry(gaze, GAZE_FIELDS);
+  const left = ownGeometry(eyes[0], EYE_FIELDS);
+  const right = ownGeometry(eyes[1], EYE_FIELDS);
+  if (!validGaze(direction) || !validEye(left) || !validEye(right)) {
+    return undefined;
+  }
+  if (direction === gaze && left === eyes[0] && right === eyes[1]) {
+    return value;
+  }
+  return preservePrototype(value, { ...value, gap, gaze: direction, eyes: [left, right] });
 }
 
 function defineExpression(options: ExpressionOptions): CustomExpression {
@@ -252,7 +289,12 @@ function expressionView<T extends Face>(expression: T, view: ViewValue): T {
 
   const gaze = typeof view === "string" ? views[view] : patchGaze(expression.gaze, view);
   // A Face can expose its geometry through getters. Spread preserves style metadata.
-  return { ...expression, gaze, gap: expression.gap, eyes: expression.eyes };
+  return preservePrototype(expression, {
+    ...expression,
+    gaze,
+    gap: expression.gap,
+    eyes: expression.eyes,
+  });
 }
 
 /** Resolve a resting expression for headless use at a fixed size. */
@@ -265,7 +307,7 @@ function expressionAt(expression: ExpressionValue, view: ViewValue, size: number
   if (!face) {
     throw new TypeError("Invalid expression");
   }
-  return opticalFace(expressionView(face, view), size);
+  return preservePrototype(face, opticalFace(expressionView(face, view), size));
 }
 
 export {
