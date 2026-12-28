@@ -2,6 +2,8 @@ import type { Point } from "./silhouette.js";
 
 /** Decimal places retained in normalized coordinates and radii. */
 const SAMPLE_DECIMALS = 12;
+/** A signed decimal coordinate in design units, with an optional exponent. */
+const COORDINATE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /** Read one absolute contour. Keep closure separate so strokes can stay open. */
 function parsePath(path: string) {
@@ -20,13 +22,17 @@ function parsePath(path: string) {
   let index = 1;
   let curves = 0;
 
-  function point(): Point {
-    const x = Number(tokens[index++]);
-    const y = Number(tokens[index++]);
-    if (!Number.isFinite(x) || !Number.isFinite(y)) {
+  function coordinate() {
+    const token = tokens[index++] ?? "";
+    const value = Number(token);
+    if (!COORDINATE.test(token) || !Number.isFinite(value)) {
       throw new Error("Expected an SVG coordinate pair");
     }
-    return { x, y };
+    return value;
+  }
+
+  function point(): Point {
+    return { x: coordinate(), y: coordinate() };
   }
 
   const controls = [point()];
