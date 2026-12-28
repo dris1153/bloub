@@ -80,3 +80,45 @@ test("sampling keeps custom definitions read-only and leaves caller-owned arrays
   expect(Object.isFrozen(custom.radii)).toBe(true);
   expect(Object.isFrozen(radii)).toBe(false);
 });
+
+test.each([1, SAMPLE_ANGLES.length])(
+  "engines sharing raw %i-point geometry expose a stable read-only outline",
+  (length) => {
+    const radii = Array<number>(length).fill(1);
+    const shape = { radii, zoom: 1, shiftY: 0 };
+    const first = createEngine({ shape });
+    const second = createEngine({ shape });
+    const outline = first.sample(0).body.radii;
+
+    expect(Reflect.set(outline, 0, 0)).toBe(false);
+    const other = second.sample(0);
+    expect(other.body.radii).toBe(outline);
+    expect(other.eyes).toHaveLength(2);
+    expect(outline).toHaveLength(SAMPLE_ANGLES.length);
+    expect(outline[0]).toBe(1);
+    expect(radii[0]).toBe(1);
+    expect(Object.isFrozen(radii)).toBe(false);
+  },
+);
+
+test("frozen short outlines still use the full sample grid", () => {
+  const shape = { radii: Object.freeze([1]), zoom: 1, shiftY: 0 };
+  const outline = createEngine({ shape }).sample(0).body.radii;
+
+  expect(outline).toHaveLength(SAMPLE_ANGLES.length);
+  expect(Object.isFrozen(outline)).toBe(true);
+});
+
+test("fitting snapshots full-length body and clearance arrays without freezing them", () => {
+  const radii = SAMPLE_ANGLES.map(() => 1);
+  const safeRadii = SAMPLE_ANGLES.map(() => 0.8);
+  const shape = { radii, safeRadii, zoom: 1, shiftY: 0 };
+  const engine = createEngine({ shape });
+  const before = engine.sample(0);
+
+  radii.fill(0);
+  safeRadii.fill(0);
+  expect(before.body.radii[0]).toBe(1);
+  expect(before.eyes).toHaveLength(2);
+  expect(engine.sample(0)).toEqual(before);
+});
