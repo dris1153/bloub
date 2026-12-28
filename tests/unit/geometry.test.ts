@@ -4,6 +4,23 @@ import { VIEW_EXTENT } from "../../packages/core/src/constants.js";
 import { radiusAt, SAMPLE_ANGLES } from "../../packages/core/src/geometry/silhouette.js";
 import { createEngine, defineShape, SHAPES } from "../../packages/core/src/index.js";
 
+test("preset eye travel cannot be edited or replaced through the catalog", () => {
+  for (const shape of SHAPES) {
+    expect(Reflect.set(shape.travel, 0, shape.travel[0]), shape.id).toBe(false);
+    expect(Reflect.set(shape.travel, 1, shape.travel[1]), shape.id).toBe(false);
+    expect(Reflect.set(shape, "travel", shape.travel), shape.id).toBe(false);
+  }
+});
+
+test("custom eye travel stays independent of the caller's pair", () => {
+  const travel: [number, number] = [0.4, 0.5];
+  const shape = defineShape({ radii: [1], travel });
+
+  travel[0] = 0;
+  expect(shape.travel).toEqual([0.4, 0.5]);
+  expect(Object.isFrozen(shape.travel)).toBe(true);
+});
+
 test("the last radius interpolates back to the first across the angular seam", () => {
   const profile = [1, 2, 3, 4];
   expect(radiusAt(profile, -Math.PI / 4)).toBeCloseTo(2.5);
