@@ -19,6 +19,7 @@ function checkCapacity(frame: Frame) {
 interface SharedSurface {
   readonly surface: Surface;
   readonly owners: Map<object, SurfaceInput["onCleanupError"]>;
+  releaseDepth: number;
 }
 
 function createRenderer(gl: WebGL2RenderingContext) {
@@ -30,7 +31,7 @@ function createRenderer(gl: WebGL2RenderingContext) {
     let entry = surfaces.get(create);
     if (!entry) {
       try {
-        entry = { surface: create(gl, primitives), owners: new Map() };
+        entry = { surface: create(gl, primitives), owners: new Map(), releaseDepth: 0 };
       } catch (error) {
         throw new SurfaceInitError(error);
       }
@@ -48,21 +49,24 @@ function createRenderer(gl: WebGL2RenderingContext) {
       return;
     }
     entry.owners.delete(owner);
-    // A release callback may destroy another avatar on this device.
-    const last = entry.owners.size === 0;
-    if (last) {
+    if (entry.owners.size === 0) {
       surfaces.delete(create);
     }
+
+    // A nested release can remove the last owner while an outer callback still needs the surface.
+    entry.releaseDepth++;
     try {
       entry.surface.release?.(owner);
     } catch (cause) {
       report("release", cause);
-    }
-    if (last) {
-      try {
-        entry.surface.dispose();
-      } catch (cause) {
-        report("dispose", cause);
+    } finally {
+      entry.releaseDepth--;
+      if (entry.releaseDepth === 0 && entry.owners.size === 0) {
+        try {
+          entry.surface.dispose();
+        } catch (cause) {
+          report("dispose", cause);
+        }
       }
     }
   }
