@@ -51,6 +51,8 @@ interface Scene {
 }
 
 interface ResolvedOptions {
+  /** Keep the requested fields so a patch can reapply shape and theme defaults. */
+  readonly source: Readonly<AvatarOptions>;
   readonly scene: Scene;
   readonly level: number | undefined;
   readonly speech: SpeechTiming | undefined;
@@ -108,8 +110,13 @@ function resolveScene(options: AvatarOptions, previous?: Scene): Scene {
   };
 }
 
-function resolveOptions(options: AvatarOptions, previous?: ResolvedOptions): ResolvedOptions {
-  checkFields(options, FIELDS, "avatar");
+function resolveOptions(
+  input: AvatarOptions,
+  previous?: ResolvedOptions,
+  mode: "replace" | "patch" = "replace",
+): ResolvedOptions {
+  checkFields(input, FIELDS, "avatar");
+  const options = mode === "patch" ? { ...previous?.source, ...input } : { ...input };
   const { level, speech, onRenderStatus, onMaterialError } = options;
   if (onRenderStatus !== undefined && typeof onRenderStatus !== "function") {
     throw new TypeError("Expected an onRenderStatus function");
@@ -121,6 +128,7 @@ function resolveOptions(options: AvatarOptions, previous?: ResolvedOptions): Res
     checkNumber(level, "level", 0, 1);
   }
   return {
+    source: options,
     scene: resolveScene(options, previous?.scene),
     level,
     speech: speech === undefined ? undefined : resolveSpeech(speech, previous?.speech),
