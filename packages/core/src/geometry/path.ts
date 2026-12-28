@@ -2,15 +2,14 @@ import type { Point } from "./silhouette.js";
 
 /** Decimal places retained in normalized coordinates and radii. */
 const SAMPLE_DECIMALS = 12;
+/** Keep commas and commands separate so missing coordinates remain detectable. */
+const PATH_TOKEN = /[MCLZ,]|[^\sMCLZ,]+/g;
 /** A signed decimal coordinate in design units, with an optional exponent. */
 const COORDINATE = /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/;
 
 /** Read one absolute contour. Keep closure separate so strokes can stay open. */
 function parsePath(path: string) {
-  const tokens = path
-    .replace(/([MCLZ])/g, " $1 ")
-    .trim()
-    .split(/[\s,]+/);
+  const tokens = path.match(PATH_TOKEN) ?? [];
   if (tokens[0] !== "M") {
     throw new TypeError("Expected a path starting with M");
   }
@@ -23,6 +22,9 @@ function parsePath(path: string) {
   let curves = 0;
 
   function coordinate() {
+    if (tokens[index] === "," && COORDINATE.test(tokens[index - 1]!)) {
+      index++;
+    }
     const token = tokens[index++] ?? "";
     const value = Number(token);
     if (!COORDINATE.test(token) || !Number.isFinite(value)) {

@@ -103,6 +103,29 @@ test("path coordinates accept signed decimals and exponents", () => {
   ]);
 });
 
+test("single commas can separate coordinates and cubic control points", () => {
+  const read = createPathReader();
+  const mixed = "M0 , 0L5,7C8, 9,\n10 ,11,12,13Z";
+  const spaced = "M 0 0 L 5 7 C 8 9 10 11 12 13 Z";
+  expect(read(mixed, { stroke })).toEqual(read(spaced, { stroke }));
+  expect(pathControls(mixed)).toEqual(pathControls(spaced));
+});
+
+test.each([
+  "M,0 0 L5 7",
+  "M0 0 L,5 7",
+  "M0 0 C,1 2 3 4 5 6",
+  "M0 0 L5,,7",
+  "M0 0 L5, ,7",
+  "M0 0 C1 2,,3 4 5 6",
+  "M0 0, L5 7",
+  "M0 0 L5 7, Z",
+  "M0 0 L5 7,",
+])("rejects misplaced or repeated commas in %s", (data) => {
+  const read = createPathReader();
+  expect(() => read(data, { stroke })).toThrow();
+});
+
 test.each(["M0 0 L5,", "M0 0 C1 2 3 4 5,", "M0 0 L0x10 1", "M0 0 L1 0b10", "M0 0 L1e400 1"])(
   "rejects invalid coordinates in %s",
   (data) => {
