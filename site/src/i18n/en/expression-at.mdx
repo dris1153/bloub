@@ -4,13 +4,13 @@
 
 ## Inputs [#inputs]
 
-| Argument   | Value                                                                     |
-| ---------- | ------------------------------------------------------------------------- |
-| expression | A face from `EXPRESSIONS` or [defineExpression](/docs/define-expression/) |
-| view       | A [gaze preset](/docs/gaze/) or partial `{ yaw, pitch, roll }` in degrees |
-| size       | Positive, finite side length in CSS pixels                                |
+| Argument   | Value                                                                           |
+| ---------- | ------------------------------------------------------------------------------- |
+| expression | An expression ID such as `"smile"` or a [face object](/docs/define-expression/) |
+| view       | A [gaze preset](/docs/gaze/) or partial `{ yaw, pitch, roll }` in degrees       |
+| size       | Positive, finite side length in CSS pixels                                      |
 
-Pass a face object. Look up a preset ID such as `smile` in `EXPRESSIONS` first. The result preserves the expression style and adjusts the gaze, eye dimensions and spacing.
+The result preserves the expression style and adjusts the gaze, eye dimensions and spacing.
 
 ## Optical sizing [#sizing]
 

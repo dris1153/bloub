@@ -103,7 +103,7 @@ function blendFaces(from: Face, to: Face, t: number): Face {
 }
 
 /** Enlarge the full eye and favor thickness over span on wide lids. */
-function opticalFace<T extends Face>(base: T, size: number): T {
+function opticalFace(base: Face, size: number): Face {
   const weight = sizeWeight(size, EYE_MID_SIZE, EYE_SLOPE);
   const gain = weight * EYE_GAIN;
 
@@ -132,7 +132,6 @@ function opticalFace<T extends Face>(base: T, size: number): T {
   const right = adjust(base.eyes[1]);
   const added = left.width + right.width - base.eyes[0].width - base.eyes[1].width;
   return {
-    ...base,
     gaze: base.gaze,
     eyes: [left, right],
     gap: Math.min(MAX_EYE_GAP, base.gap + (GAP_GAIN * added) / 2),
