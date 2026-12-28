@@ -74,3 +74,24 @@ test("only paths accept a finite viewBox with positive dimensions", () => {
     expect(() => defineShape(fields as ShapeOptions)).toThrow(TypeError);
   }
 });
+
+test.each([
+  { path: "M 0 -10 L 10 0 L 0 10 L -10 0 Z" },
+  { path: "M 0 0 L 100 0 L 100 10 L 0 10 Z", viewBox: [0, 0, 100, 10] as const },
+])("a narrow contour keeps its body without room for eyes: $path", (options) => {
+  const shape = defineShape(options);
+  expect(shape.radii.every((value) => value > 0)).toBe(true);
+  expect(shape.safeRadii.every((value) => value === 0)).toBe(true);
+  expect(createEngine({ shape }).sample(0).eyes).toEqual([]);
+});
+
+test("sparse samples on a large path still give bounded eye clearance", () => {
+  const shape = defineShape({ path: "M 0 -5000 L 5000 0 L 0 5000 L -5000 0 Z" });
+  expect(shape.safeRadii.every((value, i) => value >= 0 && value <= shape.radii[i]!)).toBe(true);
+  expect(createEngine({ shape }).sample(0).eyes).toHaveLength(2);
+});
+
+test("only generated path clearance is bounded", () => {
+  expect(() => defineShape({ path: diamond, safeRadii: [-1] })).toThrow(RangeError);
+  expect(() => defineShape({ path: diamond, safeRadii: [Infinity] })).toThrow(RangeError);
+});

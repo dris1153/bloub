@@ -1,4 +1,5 @@
 import { DESIGN_RADIUS } from "../constants.js";
+import { clamp } from "../math.js";
 import { sampleCubics } from "./curves.js";
 import { pathControls, roundSample } from "./path.js";
 import { SAMPLE_ANGLES, radiusAt } from "./silhouette.js";
@@ -94,7 +95,8 @@ function pathProfile(path: string, unitCircle: boolean, viewBox?: ViewBox) {
 
     // The reference circle has an exact unit radius. Its eye limits still follow the path.
     radii.push(unitCircle ? 1 : roundSample(radius / DESIGN_RADIUS));
-    safeRadii.push(roundSample(safe / DESIGN_RADIUS));
+    // Thin contours can leave no room for eyes. Sparse samples may miss the clearance band.
+    safeRadii.push(roundSample(clamp(safe, 0, radius) / DESIGN_RADIUS));
   }
 
   return { radii, safeRadii };
