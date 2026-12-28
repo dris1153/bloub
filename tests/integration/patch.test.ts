@@ -62,3 +62,25 @@ test("an unavailable player preserves its status callback through a patch", asyn
   avatar.destroy();
   expect(() => avatar.patch({ size: -1 })).not.toThrow();
 });
+
+test("patching an error listener during a draw keeps the current frame's listener", async () => {
+  const avatar = await mount({ material: "flat" });
+  const first = vi.fn();
+  const next = vi.fn();
+  const material = defineMaterial({
+    create: () => ({
+      drawBody() {
+        avatar.patch({ onMaterialError: next });
+        throw new Error("Draw failed");
+      },
+    }),
+  });
+
+  avatar.patch({ material, onMaterialError: first });
+  await expect.poll(() => first).toHaveBeenCalledOnce();
+  expect(next).not.toHaveBeenCalled();
+
+  avatar.replay();
+  await expect.poll(() => next).toHaveBeenCalledOnce();
+  expect(first).toHaveBeenCalledOnce();
+});

@@ -15,3 +15,22 @@ test("patch distinguishes omitted, cleared and replaced top-level options", () =
   expect(resolveOptions({ level: undefined }, changed, "patch").level).toBeUndefined();
   expect(resolveOptions({}, changed).speech).toBeUndefined();
 });
+
+test("mount and update capture getter-backed options for later patches", () => {
+  let size = 96;
+  class Options {
+    get size() {
+      return size;
+    }
+  }
+
+  const input = new Options();
+  const initial = resolveOptions(input);
+  size = 128;
+  const replaced = resolveOptions(input, initial);
+  size = 0;
+
+  expect(initial.scene.size).toBe(96);
+  expect(resolveOptions({ theme: "dark" }, replaced, "patch").scene.size).toBe(128);
+  expect(() => resolveOptions(input, replaced)).toThrow(RangeError);
+});
