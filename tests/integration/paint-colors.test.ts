@@ -76,3 +76,42 @@ test.each(["body", "eyes"] as const)("invalid %s hex colors report a draw error"
   await expect.poll(() => onMaterialError.mock.lastCall?.[0].phase).toBe("draw");
   expect(onMaterialError.mock.lastCall![0].cause).toBeInstanceOf(TypeError);
 });
+
+test.each([
+  { part: "body", color: [0, 1] },
+  { part: "eyes", color: [0, NaN, 1] },
+  { part: "body", color: [1.1, 0, 0] },
+  { part: "eyes", color: [0, 1, -1] },
+] as const)(
+  "invalid $part RGB $color restores the last working settings",
+  async ({ part, color }) => {
+    const draws: boolean[] = [];
+    const errors: number[] = [];
+    const material = defineMaterial({
+      defaults: { tinted: false },
+      create({ gl }) {
+        return {
+          drawBody({ paint, colors, options }) {
+            draws.push(options.tinted);
+            paint[part](options.tinted ? (color as typeof colors.body) : colors[part]);
+            errors.push(gl.getError());
+          },
+        };
+      },
+    });
+    const avatar = await mount({ material });
+    const invalid = material.with({ tinted: true });
+    const onMaterialError = vi.fn();
+    avatar.update({ material: invalid, size: 128, paused: true, onMaterialError });
+
+    await expect
+      .poll(() => onMaterialError)
+      .toHaveBeenCalledWith({
+        phase: "draw",
+        material: invalid,
+        cause: expect.any(TypeError),
+      });
+    expect(draws).toEqual([false, true, false]);
+    expect(errors).toEqual([0, 0]);
+  },
+);
