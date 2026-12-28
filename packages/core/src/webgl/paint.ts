@@ -9,6 +9,18 @@ import { quadVertex } from "./shaders/quad.vert.js";
 /** Multiplier on the largest sampled radius to avoid clipping the body. */
 const BODY_BOUNDS_SCALE = 1.125;
 
+/** A mismatched uniform setter leaves the previous draw's color in the program. */
+function checkColor(color: Rgb) {
+  if (!Array.isArray(color) || color.length !== 3) {
+    throw new TypeError("Expected an RGB triple");
+  }
+  for (const channel of color) {
+    if (!Number.isFinite(channel) || channel < 0 || channel > 1) {
+      throw new RangeError("Expected RGB channels between 0 and 1");
+    }
+  }
+}
+
 /** Helpers draw only the requested part of the current frame, in body space. */
 interface Paint {
   body(color: Rgb): void;
@@ -34,6 +46,7 @@ function createPainter(gl: WebGL2RenderingContext, primitives: Primitives) {
     }
     return {
       body(color) {
+        checkColor(color);
         bind?.();
         program ??= createProgram(gl, quadVertex, bodyFragment);
         const body = program;
@@ -46,6 +59,7 @@ function createPainter(gl: WebGL2RenderingContext, primitives: Primitives) {
         unbind();
       },
       eyes(color) {
+        checkColor(color);
         if (eyes.length) {
           bind?.();
           place(path, transform, pixel);
