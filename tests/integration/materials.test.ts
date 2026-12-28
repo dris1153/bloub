@@ -1,5 +1,6 @@
 import { expect, test, vi } from "vitest";
 
+import { defineAction, defineState } from "../../packages/core/src/index.js";
 import { defineMaterial } from "../../packages/core/src/player/index.js";
 import type { BodyInput } from "../../packages/core/src/player/index.js";
 import { mount } from "../mount.js";
@@ -60,6 +61,42 @@ test("changing material parameters reuses the existing instance", async () => {
   await expect.poll(() => drawBody.mock.lastCall?.[0].options.depth).toBe(2);
   expect(drawBody.mock.lastCall![0].instance).toBe(instance);
   expect(material.options.depth).toBe(1);
+});
+
+test("paused materials receive the selected state independently of their own options", async () => {
+  const drawBody = vi.fn<(input: BodyInput<{ state: string }>) => void>();
+  const create = vi.fn(() => ({ drawBody }));
+  const material = defineMaterial({ defaults: { state: "blue" }, create });
+  const avatar = await mount({ material });
+  const initial = drawBody.mock.lastCall![0];
+  expect(initial.state).toBe("idle");
+
+  const first = defineState({ name: "waiting", duration: 1, pose: () => undefined });
+  const second = defineState({ name: "waiting", duration: 2, pose: () => undefined });
+  for (const state of ["think", first, new Proxy(first, {}), second] as const) {
+    avatar.update({ material, state, paused: true });
+    await expect.poll(() => drawBody.mock.lastCall?.[0].state).toBe(state);
+    const input = drawBody.mock.lastCall![0];
+    expect(input.options.state).toBe("blue");
+    expect(input.instance).toBe(initial.instance);
+  }
+  expect(create).toHaveBeenCalledTimes(1);
+});
+
+test("the first transition frame and an overlapping action use the target state", async () => {
+  const drawBody = vi.fn<(input: BodyInput) => void>();
+  const material = defineMaterial({ create: () => ({ drawBody }) });
+  const avatar = await mount({ material, state: "idle", paused: false });
+  const pose = vi.fn();
+  drawBody.mockClear();
+  avatar.update({ material, state: "work" });
+  avatar.play(defineAction({ duration: 1, pose }));
+
+  await expect.poll(() => pose).toHaveBeenCalled();
+  await expect.poll(() => drawBody.mock.calls.length).toBeGreaterThan(1);
+  for (const [input] of drawBody.mock.calls) {
+    expect(input.state).toBe("work");
+  }
 });
 
 test("a failed draw releases partial resources and replay retries the requested material", async () => {

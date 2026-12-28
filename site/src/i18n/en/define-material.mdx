@@ -25,9 +25,14 @@ Draw the body and eyes in this callback. Each `BodyInput` belongs to one frame.
 | frame             | Read-only [projected frame](/docs/frame/). The eye list may be empty                   |
 | options, instance | Current parameter values and an identity for per-avatar resources                      |
 | clock, still      | Playback seconds and a flag to suspend simulation                                      |
+| state             | Selected `StateValue`, defaulting to `"idle"`                                          |
 | size              | Side length in CSS pixels                                                              |
 | pixel, viewExtent | Reference radii per buffer pixel and across the short canvas side                      |
 | contact           | `{ x, y, pressed }` relative to the center, or `null` when inactive                    |
+
+Read `state` directly in `drawBody({ paint, colors, state })`. For example, `paint.body(state === "work" ? [0.12, 0.45, 0.96] : colors.body)` changes the body color while working. A material's own `options.state` stays independent.
+
+Built-in states use their string IDs. For a [custom state](/docs/define-state/), compare the original object by reference, such as `state === waiting`. The first frame of a transition exposes the destination state. A one-time action such as `play("wink")` keeps the selected state.
 
 The context may be shared. Bind your own WebGL resources and use premultiplied alpha. Rebind them after using `paint`. Load trusted rendering code only.
 

@@ -104,6 +104,7 @@ function createSelection(device: DeviceConnection, listener: SelectionListener) 
         const presented = device.draw(frame, scene.colors, {
           ...choice,
           clock,
+          state: scene.targetState,
           size: scene.size,
           still: scene.paused,
           contact: usesContact(settings) ? contact : null,

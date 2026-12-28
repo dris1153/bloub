@@ -14,6 +14,7 @@ import type { ResolvedMaterial } from "../materials/index.js";
 import { DEFAULT_MATERIAL, resolveMaterial, sameMaterial } from "../materials/index.js";
 import type { Clip } from "../states/define.js";
 import { DEFAULT_STATE, resolveState } from "../states/index.js";
+import type { StateValue } from "../states/index.js";
 import { checkFields, checkNumber } from "../validation.js";
 import { resolveSpeech } from "./speech.js";
 import type { SpeechTiming } from "./speech.js";
@@ -41,6 +42,8 @@ const DEFAULT_SIZE = 320;
 
 interface Scene {
   readonly state: Clip;
+  /** Preserve the caller's state identity alongside the resolved playback clip. */
+  readonly targetState: StateValue;
   readonly shape: FittedShape;
   readonly face: Face;
   readonly colors: AvatarColors;
@@ -98,6 +101,7 @@ function resolveScene(options: AvatarOptions, previous?: Scene): Scene {
     previous && sameGaze(previous.face.gaze, face.gaze) && sameExpression(previous.face, face);
   return {
     state: resolveState(state),
+    targetState: state,
     shape: body.shape,
     face: sameFace ? previous.face : face,
     material: previous && sameMaterial(previous.material, finish) ? previous.material : finish,
@@ -135,6 +139,7 @@ function sameHeldFrame(a: Scene, b: Scene) {
     a.paused &&
     b.paused &&
     a.state === b.state &&
+    a.targetState === b.targetState &&
     a.face === b.face &&
     a.shape === b.shape &&
     a.colors === b.colors &&
