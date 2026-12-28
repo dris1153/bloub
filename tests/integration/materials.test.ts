@@ -73,7 +73,7 @@ test("paused materials receive the selected state independently of their own opt
 
   const first = defineState({ name: "waiting", duration: 1, pose: () => undefined });
   const second = defineState({ name: "waiting", duration: 2, pose: () => undefined });
-  for (const state of ["think", first, second] as const) {
+  for (const state of ["think", first, new Proxy(first, {}), second] as const) {
     avatar.update({ material, state, paused: true });
     await expect.poll(() => drawBody.mock.lastCall?.[0].state).toBe(state);
     const input = drawBody.mock.lastCall![0];
