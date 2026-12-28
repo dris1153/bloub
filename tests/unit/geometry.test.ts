@@ -59,3 +59,24 @@ test("optical sizing enlarges the eyes of small avatars without changing the bod
   expect(icon.transform).toEqual(full.transform);
   expect(icon.eyes[0]!.width).toBeGreaterThan(full.eyes[0]!.width);
 });
+
+test("a sampled frame cannot overwrite another avatar's cached outline", () => {
+  const circle = SHAPES.find((shape) => shape.id === "circle")!;
+  const first = createEngine({ shape: circle });
+  const second = createEngine({ shape: circle });
+  const { radii } = first.sample(0).body;
+
+  expect(radii).toBe(second.sample(0).body.radii);
+  expect(Reflect.set(radii, 0, radii[0])).toBe(false);
+  expect(Reflect.set(circle.safeRadii, 0, circle.safeRadii[0])).toBe(false);
+});
+
+test("sampling keeps custom definitions read-only and leaves caller-owned arrays alone", () => {
+  const radii = SAMPLE_ANGLES.map(() => 1);
+  const custom = defineShape({ radii });
+  const engine = createEngine({ shape: custom });
+
+  expect(engine.sample(0).body.radii).toBe(custom.radii);
+  expect(Object.isFrozen(custom.radii)).toBe(true);
+  expect(Object.isFrozen(radii)).toBe(false);
+});

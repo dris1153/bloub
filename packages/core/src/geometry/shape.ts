@@ -21,6 +21,12 @@ type FittedShape = Required<ShapeGeometry>;
 
 /** Normalize each immutable shape only once, including fully sampled presets. */
 const fittedShapes = new WeakMap<ShapeGeometry, FittedShape>();
+/** Preserve the read-only outline when fitting uses private numeric buffers. */
+const outlines = new WeakMap<FittedShape, readonly number[]>();
+
+function frameRadii(shape: FittedShape) {
+  return outlines.get(shape) ?? shape.radii;
+}
 
 function validateRadii(name: string, values: readonly number[]) {
   if (!Array.isArray(values)) {
@@ -58,6 +64,12 @@ function fitShape(shape: ShapeGeometry): FittedShape {
     throw new RangeError("Shape must have positive zoom");
   }
   const fitted = { ...radialProfile(radii, safeRadii), zoom, shiftY, faceY, travel };
+  if (Object.isFrozen(fitted.radii)) {
+    // Keep frozen arrays out of the inner loops for body bounds and eye projection.
+    outlines.set(fitted, fitted.radii);
+    fitted.radii = [...fitted.radii];
+    fitted.safeRadii = [...fitted.safeRadii];
+  }
   fittedShapes.set(shape, fitted);
   return fitted;
 }
@@ -80,5 +92,5 @@ function blendShapes(from: FittedShape, to: FittedShape, t: number): FittedShape
   };
 }
 
-export { fitShape, blendShapes };
+export { fitShape, blendShapes, frameRadii };
 export type { ShapeGeometry, FittedShape };

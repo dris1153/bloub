@@ -28,7 +28,12 @@ function presetShape(
   let profile: ReturnType<typeof pathProfile> | undefined;
 
   function geometry() {
-    profile ??= pathProfile(contours[id], id === "circle");
+    if (!profile) {
+      // Frames and catalog consumers share these samples across all avatars.
+      profile = pathProfile(contours[id], id === "circle");
+      Object.freeze(profile.radii);
+      Object.freeze(profile.safeRadii);
+    }
     return profile;
   }
 
