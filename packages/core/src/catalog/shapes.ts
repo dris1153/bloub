@@ -37,11 +37,11 @@ function presetShape(
     return profile;
   }
 
-  return {
+  return Object.freeze({
     id,
     color,
     faceY,
-    travel,
+    travel: Object.freeze(travel),
     zoom: 1,
     shiftY: 0,
     get radii() {
@@ -50,7 +50,7 @@ function presetShape(
     get safeRadii() {
       return geometry().safeRadii;
     },
-  };
+  });
 }
 
 /** Built-in shapes. Each outline is sampled on first use. */
