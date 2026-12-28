@@ -57,9 +57,10 @@ function pathProfile(path: string, unitCircle: boolean) {
   return { radii, safeRadii };
 }
 
+/** Keep fitting buffers independent of the caller, even for a complete sample grid. */
 function resample(radii: readonly number[]): readonly number[] {
   return radii.length === SAMPLE_ANGLES.length
-    ? radii
+    ? [...radii]
     : SAMPLE_ANGLES.map((angle) => radiusAt(radii, angle));
 }
 
