@@ -10,14 +10,21 @@
 
 TypeScript 会根据 `defaults` 推断参数类型。显式标注时，无参数的材质使用 `MaterialDefinition`，有参数的材质使用 `MaterialDefinition<P>`，并且必须提供类型为 `P` 的 `defaults`。
 
+两种写法都在 `drawBody` 中通过 `options` 读取当前参数。播放器不会把 `create` 或顶层 `drawBody` 的 `this` 绑定到材质定义对象。
+
+下面的示例为头像增加蓝色分量，在默认的黑色头像上也能看到效果。将 `strength` 设为 `0` 到 `1` 之间的值即可调整着色强度。
+
 ```ts
 const tint = defineMaterial({
-  drawBody({ paint, colors }) {
+  defaults: { strength: 0.4 },
+  drawBody({ paint, colors, options }) {
     const [r, g, b] = colors.body;
-    paint.body([r, g, b * 0.8]);
+    paint.body([r, g, b + (1 - b) * options.strength]);
     paint.eyes(colors.eyes);
   },
 });
+
+const strongerTint = tint.with({ strength: 0.8 });
 ```
 
 ## create [#create]

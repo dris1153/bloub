@@ -10,14 +10,21 @@ Without `defaults`, the result is a `CustomMaterial`. Supplying `defaults` retur
 
 TypeScript infers the parameter type from `defaults`. For an explicit annotation, use `MaterialDefinition` without parameters or `MaterialDefinition<P>` with a required `defaults` object of type `P`.
 
+In both forms, read the current parameters from `options` in `drawBody`. The player does not bind `this` to the material definition in `create` or the top-level `drawBody`.
+
+This example adds blue even to the default black avatar. Set `strength` between `0` and `1` to control the tint.
+
 ```ts
 const tint = defineMaterial({
-  drawBody({ paint, colors }) {
+  defaults: { strength: 0.4 },
+  drawBody({ paint, colors, options }) {
     const [r, g, b] = colors.body;
-    paint.body([r, g, b * 0.8]);
+    paint.body([r, g, b + (1 - b) * options.strength]);
     paint.eyes(colors.eyes);
   },
 });
+
+const strongerTint = tint.with({ strength: 0.8 });
 ```
 
 ## create [#create]

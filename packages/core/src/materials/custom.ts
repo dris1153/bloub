@@ -33,19 +33,23 @@ interface BodyInput<P extends object = object> {
 }
 
 interface MaterialRenderer<P extends object = object> {
-  drawBody(input: BodyInput<P>): void;
+  /** A function property lets strictFunctionTypes check the options required by the callback. */
+  drawBody: (input: BodyInput<P>) => void;
   release?(instance: object): void;
   dispose?(): void;
 }
 
-type CreateRenderer<P extends object> = (context: MaterialContext) => MaterialRenderer<P>;
+type CreateRenderer<P extends object> = (
+  this: void,
+  context: MaterialContext,
+) => MaterialRenderer<P>;
 
 /** Use a direct callback for drawing or a factory for device resources. */
 type MaterialSource<P extends object> = {
   readonly name?: string;
   readonly contact?: boolean;
 } & (
-  | { drawBody: MaterialRenderer<P>["drawBody"]; create?: never }
+  | { drawBody: (this: void, input: BodyInput<P>) => void; create?: never }
   | { create: CreateRenderer<P>; drawBody?: never }
 );
 
