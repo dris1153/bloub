@@ -54,3 +54,15 @@ test("unknown IDs fail before they can change the running engine", () => {
   expect(() => Reflect.apply(expressionAt, undefined, [unknown, "auto", 32])).toThrow(TypeError);
   expect(engine.sample(1)).toEqual(createEngine().sample(1));
 });
+
+test("expressionAt rejects invalid faces before view and size adjustments can mask them", () => {
+  const face = EXPRESSIONS[0]!;
+  const [left, right] = face.eyes;
+  for (const invalid of [
+    { ...face, gap: 3 },
+    { ...face, gaze: { ...face.gaze, yaw: NaN } },
+    { ...face, eyes: [{ ...left, width: NaN }, right] as const },
+  ]) {
+    expect(() => expressionAt(invalid, "center", 32)).toThrow(TypeError);
+  }
+});
