@@ -47,18 +47,13 @@ const avatar = mountAvatar(canvas, options);
 avatar.update({ ...options, theme: "dark" });`,
   engine: `import { createEngine } from "@meowsora/bloub-core";
 
-const engine = createEngine({ state: "think" });
+const engine = createEngine({ shape: "cloud", face: "smile", state: "think" });
 engine.play("wink", 1);
 
 const frame = engine.sample(1.16, 128);`,
-  "expression-at": `import {
-  createEngine,
-  expressionAt,
-  EXPRESSIONS,
-} from "@meowsora/bloub-core";
+  "expression-at": `import { createEngine, expressionAt } from "@meowsora/bloub-core";
 
-const smile = EXPRESSIONS.find((face) => face.id === "smile");
-const face = expressionAt(smile, "center", 32);
+const face = expressionAt("smile", "center", 32);
 const engine = createEngine({ face });
 const frame = engine.sample(0);`,
 };
@@ -151,7 +146,7 @@ engine.play(action.id, start);
 const frame = engine.sample(start + offset, 96);`,
   frame: `import { createEngine } from "@meowsora/bloub-core";
 
-const engine = createEngine({ state: "think" });
+const engine = createEngine({ shape: "cloud", face: "smile", state: "think" });
 const { transform, body, eyes } = engine.sample(0.4, 96);
 
 const outline = body.radii.map((radius, i) => {

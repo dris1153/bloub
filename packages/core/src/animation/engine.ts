@@ -1,9 +1,8 @@
-import { DEFAULT_EXPRESSION, findExpression, resolveExpression } from "../catalog/expressions.js";
-import { DEFAULT_SHAPE, findShape } from "../catalog/shapes.js";
+import { DEFAULT_EXPRESSION, resolveExpression } from "../catalog/expressions.js";
+import type { ExpressionValue } from "../catalog/expressions.js";
+import { DEFAULT_SHAPE, resolveShape } from "../catalog/shapes.js";
+import type { ShapeValue } from "../catalog/shapes.js";
 import type { Frame } from "../drawing.js";
-import type { Face } from "../geometry/face.js";
-import { fitShape } from "../geometry/shape.js";
-import type { ShapeGeometry } from "../geometry/shape.js";
 import type { ActionDirection } from "../states/define.js";
 import { NATURAL_LOOK } from "../states/gaze.js";
 import type { Look } from "../states/gaze.js";
@@ -16,9 +15,9 @@ interface EngineOptions {
   /** Starting state. Defaults to idle. */
   state?: StateValue;
   /** Resting body, built in or custom. Defaults to the circle. */
-  shape?: ShapeGeometry;
+  shape?: ShapeValue;
   /** Resting face, built in or custom. Defaults to natural. */
-  face?: Face;
+  face?: ExpressionValue;
   /** Time in seconds at which the starting state begins. Defaults to zero. */
   now?: number;
 }
@@ -29,8 +28,8 @@ interface AvatarEngine {
   setState(id: StateValue, now: number): void;
   /** Play one gesture over the current loop. Sleep ignores gestures. */
   play(id: ActionValue, now: number, direction?: ActionDirection): void;
-  setShape(shape: ShapeGeometry, now: number): void;
-  setFace(face: Face, now: number): void;
+  setShape(shape: ShapeValue, now: number): void;
+  setFace(face: ExpressionValue, now: number): void;
   /** Replace the look. Omitted fields reset to natural gaze, drift and blinking. */
   setLook(look?: Partial<Look>): void;
   /** Normalized input at the given time in seconds (default last sample). Omitting a live level fades to silence. */
@@ -39,9 +38,10 @@ interface AvatarEngine {
   sample(now: number, size?: number): Frame;
 }
 
-function checkFace(face: Face) {
-  if (typeof face !== "object" || !resolveExpression(face)) {
-    throw new TypeError("Expected a face with gaze, gap and two eyes");
+function checkFace(value: ExpressionValue) {
+  const face = resolveExpression(value);
+  if (!face) {
+    throw new TypeError("Expected an expression ID or a face with gaze, gap and two eyes");
   }
   return face;
 }
@@ -50,15 +50,15 @@ function createEngine(options: EngineOptions = {}): AvatarEngine {
   checkFields(options, ["state", "face", "shape", "now"], "engine");
   const {
     state = DEFAULT_STATE,
-    shape = findShape(DEFAULT_SHAPE),
-    face = findExpression(DEFAULT_EXPRESSION),
+    shape = DEFAULT_SHAPE,
+    face = DEFAULT_EXPRESSION,
     now = 0,
   } = options;
   let sampledAt = checkNumber(now, "time");
   const engine = createPlaybackEngine({
     state: resolveState(state),
     face: checkFace(face),
-    shape: fitShape(shape),
+    shape: resolveShape(shape).shape,
     now,
   });
 
@@ -70,7 +70,8 @@ function createEngine(options: EngineOptions = {}): AvatarEngine {
     play(id, time, direction) {
       engine.play(resolveAction(id, direction), checkNumber(time, "time"), direction);
     },
-    setShape: (value, time) => engine.setShape(fitShape(value), checkNumber(time, "time")),
+    setShape: (value, time) =>
+      engine.setShape(resolveShape(value).shape, checkNumber(time, "time")),
     setFace: (value, time) => engine.setFace(checkFace(value), checkNumber(time, "time")),
     setLook(fields = {}) {
       checkFields(fields, Object.keys(NATURAL_LOOK), "look");

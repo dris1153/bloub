@@ -255,9 +255,16 @@ function expressionView<T extends Face>(expression: T, view: ViewValue): T {
 }
 
 /** Resolve a resting expression for headless use at a fixed size. */
-function expressionAt<T extends Face>(expression: T, view: ViewValue, size: number): T {
+function expressionAt<T extends Face>(expression: T, view: ViewValue, size: number): T;
+function expressionAt(expression: ExpressionId, view: ViewValue, size: number): Expression;
+function expressionAt(expression: ExpressionValue, view: ViewValue, size: number): Face;
+function expressionAt(expression: ExpressionValue, view: ViewValue, size: number): Face {
   checkNumber(size, "size", Number.MIN_VALUE);
-  return opticalFace(expressionView(expression, view), size);
+  const face = typeof expression === "string" ? findExpression(expression) : expression;
+  if (!face) {
+    throw new TypeError("Invalid expression");
+  }
+  return opticalFace(expressionView(face, view), size);
 }
 
 export {
