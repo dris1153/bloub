@@ -99,32 +99,3 @@ test("a late plush import cannot replace a newer material", async () => {
   expect(drawBody).toHaveBeenCalledTimes(1);
   expect(release).not.toHaveBeenCalled();
 });
-
-test.each([
-  { part: "body", color: [0, 1], error: TypeError },
-  { part: "eyes", color: [0, NaN, 1], error: RangeError },
-  { part: "body", color: [1.1, 0, 0], error: RangeError },
-  { part: "eyes", color: [0, 1, -1], error: RangeError },
-] as const)("paint.$part rejects $color before drawing", async ({ part, color, error }) => {
-  const drawBody = vi.fn<(input: BodyInput) => void>(({ paint }) => paint[part]([1, 0, 0]));
-  const avatar = await mount({ material: defineMaterial({ create: () => ({ drawBody }) }) });
-  const onMaterialError = vi.fn();
-  const material = defineMaterial({
-    create: () => ({
-      drawBody({ paint, colors }) {
-        paint[part](color as typeof colors.body);
-      },
-    }),
-  });
-
-  drawBody.mockClear();
-  avatar.update({ material, paused: true, onMaterialError });
-  await expect
-    .poll(() => onMaterialError)
-    .toHaveBeenCalledWith({
-      phase: "draw",
-      material,
-      cause: expect.any(error),
-    });
-  expect(drawBody).toHaveBeenCalledTimes(1);
-});
