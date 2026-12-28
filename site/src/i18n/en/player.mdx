@@ -6,15 +6,13 @@ Call `setThinking(true)` when the agent starts thinking and `setThinking(false)`
 
 ## patch [#patch]
 
-`avatar.patch(options)` changes only the fields you supply. In the example, `setThinking` keeps the cloud shape and size. Each call builds on the latest valid request, including changes queued in the same frame.
-
-Pass `undefined` to clear a field. For example, `avatar.patch({ color: undefined })` restores the shape’s default color. Nested values such as `view` and `speech` are replaced as a whole.
+`avatar.patch(options)` changes only the supplied fields. Consecutive calls build on the latest valid request, even within one frame. For example, `avatar.patch({ level: 0.6 })` keeps the current state, size and theme. Pass `undefined` to clear a field. Merging is shallow, so supply the entire `speech` object when changing it.
 
 ## update [#update]
 
 `avatar.update(options)` replaces every [AvatarOptions](/docs/options/) field. Missing fields return to their defaults.
 
-Both methods preserve playback for equivalent options. Multiple updates can share a display frame. Updates inside `pose` or `drawBody` take effect on the next frame. The current frame keeps its original status and error callbacks.
+Equivalent updates preserve playback. Multiple updates can share a display frame. Updates inside `pose` or `drawBody` take effect on the next frame. The current frame keeps its original status and error callbacks.
 
 ## play [#play]
 

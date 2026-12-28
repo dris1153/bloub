@@ -51,7 +51,7 @@ interface Scene {
 }
 
 interface ResolvedOptions {
-  /** Keep the selection before defaults such as the shape's color are applied. */
+  /** Keep the requested fields so a patch can reapply shape and theme defaults. */
   readonly source: Readonly<AvatarOptions>;
   readonly scene: Scene;
   readonly level: number | undefined;

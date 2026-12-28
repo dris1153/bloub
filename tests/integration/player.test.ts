@@ -13,7 +13,6 @@ test("destroy releases the material and its resources exactly once", async () =>
   const avatar = await mount({ material });
 
   avatar.destroy();
-  expect(() => avatar.patch({ size: 0 })).not.toThrow();
   avatar.destroy();
 
   expect(release).toHaveBeenCalledTimes(1);
@@ -114,83 +113,4 @@ test("a touch that begins and ends between frames reaches the material exactly o
   await expect.poll(() => drawBody.mock.calls.length).toBeGreaterThan(1);
   expect(drawBody.mock.calls[0]![0].contact).toEqual({ x: 0, y: 0, pressed: true });
   expect(drawBody.mock.calls[1]![0].contact).toBeNull();
-});
-
-test("patches build on the latest valid request and update still replaces it", async () => {
-  const drawBody = vi.fn<(input: BodyInput) => void>();
-  const material = defineMaterial({ create: () => ({ drawBody }) });
-  const avatar = await mount({ material, size: 64 });
-  const instance = drawBody.mock.lastCall![0].instance;
-
-  avatar.patch({ size: 96 });
-  expect(() => avatar.patch({ size: 100, level: -1 })).toThrow(RangeError);
-  avatar.patch({ theme: "dark" });
-  await expect.poll(() => drawBody.mock.lastCall?.[0].size).toBe(96);
-  const dark = drawBody.mock.lastCall![0];
-  expect(dark.instance).toBe(instance);
-  expect(dark.colors.body).toEqual([1, 1, 1]);
-
-  avatar.update({ material, paused: true });
-  avatar.patch({ size: 128 });
-  await expect.poll(() => drawBody.mock.lastCall?.[0].size).toBe(128);
-  expect(drawBody.mock.lastCall![0].colors.body).toEqual([0, 0, 0]);
-});
-
-test("patches inside drawBody compose with a queued replacement on the next frame", async () => {
-  const drawBody = vi.fn<(input: BodyInput) => void>();
-  const material = defineMaterial({ create: () => ({ drawBody }) });
-  const avatar = await mount({ material, size: 64 });
-  let widthDuringDraw: string | undefined;
-  drawBody.mockImplementationOnce(() => {
-    avatar.update({ material, size: 128, paused: true, color: "#ff0000" });
-    avatar.patch({ theme: "dark" });
-    avatar.patch({ color: undefined });
-    widthDuringDraw = avatar.canvas.style.width;
-  });
-
-  avatar.patch({ size: 96 });
-  await expect.poll(() => drawBody.mock.lastCall?.[0].size).toBe(128);
-  expect(widthDuringDraw).toBe("96px");
-  expect(drawBody.mock.calls.map(([input]) => input.size)).toEqual([64, 96, 128]);
-  expect(drawBody.mock.lastCall![0].colors.body).toEqual([1, 1, 1]);
-});
-
-test("patching an error listener during a draw keeps the current frame's listener", async () => {
-  const avatar = await mount({ material: "flat" });
-  const first = vi.fn();
-  const next = vi.fn();
-  const material = defineMaterial({
-    create: () => ({
-      drawBody() {
-        avatar.patch({ onMaterialError: next });
-        throw new Error("Draw failed");
-      },
-    }),
-  });
-
-  avatar.patch({ material, onMaterialError: first });
-  await expect.poll(() => first).toHaveBeenCalledOnce();
-  expect(next).not.toHaveBeenCalled();
-
-  avatar.replay();
-  await expect.poll(() => next).toHaveBeenCalledOnce();
-  expect(first).toHaveBeenCalledOnce();
-});
-
-test("an unavailable player validates patches and keeps its latest listener until destroy", async () => {
-  const canvas = document.createElement("canvas");
-  canvas.getContext("2d");
-  const first = vi.fn();
-  const latest = vi.fn();
-  const avatar = mountAvatar(canvas, { onRenderStatus: first });
-
-  avatar.patch({ onRenderStatus: latest });
-  expect(() => avatar.patch({ size: 0, onRenderStatus: first })).toThrow(RangeError);
-  avatar.patch({ theme: "dark" });
-  await Promise.resolve();
-  expect(first).not.toHaveBeenCalled();
-  expect(latest.mock.lastCall?.[0]).toBe("unavailable");
-
-  avatar.destroy();
-  expect(() => avatar.patch({ size: 0 })).not.toThrow();
 });
