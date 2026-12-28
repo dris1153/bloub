@@ -1,6 +1,7 @@
 import { VIEW_EXTENT } from "../constants.js";
 import type { AvatarColors, Frame } from "../drawing.js";
 import type { MaterialId, PlushOptions } from "../material.js";
+import type { StateValue } from "../states/index.js";
 import { checkDefinition, checkFields, checkObject } from "../validation.js";
 import { createBoundary } from "../webgl/boundary.js";
 import { createPainter } from "../webgl/paint.js";
@@ -25,6 +26,8 @@ interface BodyInput<P extends object = object> {
   readonly viewExtent: number;
   /** Playback time in seconds. */
   readonly clock: number;
+  /** Selected state ID or original custom state. Transitions expose the target and actions keep it. */
+  readonly state: StateValue;
   readonly still: boolean;
   readonly contact: Contact | null;
   readonly frame: Frame;
@@ -131,6 +134,7 @@ function customFactory<P extends object>(create: MaterialSource<P>["create"]): S
         boundary.run(() =>
           renderer.drawBody({
             instance: owner,
+            state: input.state,
             options: settings.options as P,
             clock,
             size,
