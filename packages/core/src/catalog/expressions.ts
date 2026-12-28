@@ -260,7 +260,7 @@ function expressionAt(expression: ExpressionId, view: ViewValue, size: number): 
 function expressionAt(expression: ExpressionValue, view: ViewValue, size: number): Face;
 function expressionAt(expression: ExpressionValue, view: ViewValue, size: number): Face {
   checkNumber(size, "size", Number.MIN_VALUE);
-  const face = typeof expression === "string" ? findExpression(expression) : expression;
+  const face = resolveExpression(expression);
   if (!face) {
     throw new TypeError("Invalid expression");
   }
