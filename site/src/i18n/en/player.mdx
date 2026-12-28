@@ -4,11 +4,17 @@ Call `setThinking(true)` when the agent starts thinking and `setThinking(false)`
 
 <Snippet name="player" />
 
+## patch [#patch]
+
+`avatar.patch(options)` changes only the fields you supply. In the example, `setThinking` keeps the cloud shape and size. Each call builds on the latest valid request, including changes queued in the same frame.
+
+Pass `undefined` to clear a field. For example, `avatar.patch({ color: undefined })` restores the shape’s default color. Nested values such as `view` and `speech` are replaced as a whole.
+
 ## update [#update]
 
-`avatar.update(options)` replaces every [AvatarOptions](/docs/options/) field. Missing fields return to their defaults. The example spreads `options` into each update to keep the shape and size.
+`avatar.update(options)` replaces every [AvatarOptions](/docs/options/) field. Missing fields return to their defaults.
 
-Equivalent updates preserve playback. Multiple updates can share a display frame. Updates inside `pose` or `drawBody` take effect on the next frame. The current frame keeps its original status and error callbacks.
+Both methods preserve playback for equivalent options. Multiple updates can share a display frame. Updates inside `pose` or `drawBody` take effect on the next frame. The current frame keeps its original status and error callbacks.
 
 ## play [#play]
 
@@ -26,4 +32,4 @@ Replay preserves `paused`. To resume, update the options with `paused: false`. M
 
 Call `avatar.destroy()` before removing or replacing the canvas. It stops playback and releases listeners, observers, and rendering resources. [`BloubBot`](/docs/component/) handles this on unmount.
 
-The shared `AvatarHandle` exposes the read-only `canvas`, `play` and `replay`. A `MountedAvatar` also exposes `update` and `destroy`.
+The shared `AvatarHandle` exposes the read-only `canvas`, `play` and `replay`. A `MountedAvatar` also exposes `patch`, `update` and `destroy`.

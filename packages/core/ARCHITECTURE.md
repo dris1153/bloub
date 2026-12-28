@@ -104,8 +104,10 @@ All frame coordinates must be finite. Colors, time and pointer contact travel se
 
 ## Player lifecycle
 
-`player/options.ts` validates a full replacement before the mount accepts it. Omitted values
-use defaults. Each update resolves the supplied values before reusing equivalent colors,
+`player/options.ts` validates each request before the mount accepts it. Keep a shallow snapshot
+of the supplied options before applying defaults. A patch overlays the latest accepted request,
+including changes queued during rendering. A full update resets omitted fields to defaults.
+Each update resolves the supplied values before reusing equivalent colors,
 faces and materials. Shape geometry and speech accent arrays are immutable inputs.
 
 `player/mount.ts` owns the pointer, observers and device connection. `scheduler.ts` shares

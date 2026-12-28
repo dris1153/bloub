@@ -55,6 +55,8 @@ interface AvatarHandle {
 interface MountedAvatar extends AvatarHandle {
   /** Replace all options. */
   update(options: AvatarOptions): void;
+  /** Replace only the supplied fields. Explicit undefined clears a field. */
+  patch(options: AvatarOptions): void;
   /** Stop playback and release the drawing context and event listeners. */
   destroy(): void;
 }
