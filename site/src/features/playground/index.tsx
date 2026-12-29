@@ -22,10 +22,10 @@ function Playground() {
 
   const bot = useRef<AvatarHandle>(null);
   const stage = useRef<HTMLDivElement>(null);
-  const [paused, pause] = useState(false);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [side, setSide] = useState<ActionDirection>();
 
+  const { paused } = settings;
   const expanded = !compact || sheetOpen;
   const disabled = paused ? t.resume : settings.state === "sleep" ? t.sleeping : "";
 
@@ -83,12 +83,12 @@ function Playground() {
           className="overflow-auto overscroll-contain [scrollbar-width:thin] max-wide:[container-type:size]"
         >
           <div className="grid min-h-full w-max min-w-full place-content-center max-wide:**:max-h-[100cqmin] max-wide:**:max-w-[100cqmin]">
-            <Avatar {...avatarOptions(settings)} ref={bot} paused={paused} />
+            <Avatar {...avatarOptions(settings)} ref={bot} />
           </div>
         </div>
 
         <div className="flex items-center justify-center gap-0.75 py-1 *:h-9 *:rounded-full *:text-[13px] max-sm:*:px-2.25 max-sm:*:text-xs wide:gap-2 wide:pt-3.5 low-landscape:flex-wrap *:data-[variant=ghost]:text-muted-foreground *:data-[variant=ghost]:hover:text-foreground">
-          <ActionButton variant="ghost" onClick={() => pause(!paused)}>
+          <ActionButton variant="ghost" onClick={() => update({ paused: !paused })}>
             {paused ? (
               <PlayIcon data-icon="inline-start" />
             ) : (
@@ -100,7 +100,7 @@ function Playground() {
           <ActionButton
             variant="ghost"
             onClick={() => {
-              pause(false);
+              update({ paused: false });
               bot.current?.replay();
             }}
           >

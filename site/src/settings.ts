@@ -33,6 +33,7 @@ interface Settings extends Preset {
   level: number | undefined;
   size: number;
   follow: boolean;
+  paused: boolean;
 }
 
 type Update = (patch: Partial<Settings>) => void;
@@ -51,6 +52,7 @@ const initialSettings: Settings = {
   size: previewSize,
   level: undefined,
   follow: true,
+  paused: false,
 };
 
 function supportsFollow(state: StateId) {
