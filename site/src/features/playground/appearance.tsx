@@ -5,7 +5,6 @@ import { memo, useState } from "react";
 import { Avatar } from "@/components/avatar";
 import { Materials } from "@/components/materials";
 import { SliderField } from "@/components/ui/slider";
-import { SwitchField } from "@/components/ui/switch";
 import { galleryExpressions, minSize } from "@/constants";
 import { useText } from "@/i18n";
 import type { Settings, Update } from "@/settings";
@@ -136,7 +135,7 @@ function ColorPicker({ color, update }: Pick<Settings, "color"> & { update: Upda
 
 function Appearance({ settings, update }: { settings: Settings; update: Update }) {
   const t = useText();
-  const { shape, color, material, brush, size } = settings;
+  const { shape, color, material, size } = settings;
 
   return (
     <section>
@@ -149,18 +148,12 @@ function Appearance({ settings, update }: { settings: Settings; update: Update }
       <ColorPicker color={color} update={update} />
 
       <div>
-        <div className="control-field">{t.material}</div>
+        <div className="control-field">
+          <span>{t.material}</span>
+          {material === "plush" && <small className="control-note">{t.brushTip}</small>}
+        </div>
         <Materials value={material} onChange={(next) => update({ material: next })} />
       </div>
-
-      {material === "plush" && (
-        <SwitchField
-          label={t.brush}
-          title={t.brushTip}
-          checked={brush}
-          onCheckedChange={(checked) => update({ brush: checked })}
-        />
-      )}
 
       <SliderField
         label={t.size}

@@ -1,6 +1,6 @@
 import { VIEW_EXTENT } from "../constants.js";
 import type { AvatarColors, Frame } from "../drawing.js";
-import type { MaterialId, PlushOptions } from "../material.js";
+import type { MaterialId } from "../material.js";
 import type { StateValue } from "../states/index.js";
 import { checkDefinition, checkFields, checkObject } from "../validation.js";
 import { createBoundary } from "../webgl/boundary.js";
@@ -73,7 +73,7 @@ interface ConfiguredMaterial<P extends object> extends CustomMaterial {
   with(options: Partial<P>): ConfiguredMaterial<P>;
 }
 
-type MaterialValue = MaterialId | PlushOptions | CustomMaterial;
+type MaterialValue = MaterialId | CustomMaterial;
 
 interface MaterialError {
   readonly phase: "load" | "create" | "draw" | "release" | "dispose";
@@ -137,7 +137,7 @@ function customFactory<P extends object>(create: CreateRenderer<P>): SurfaceFact
     const surface: Surface = {
       drawBody(frame, colors, pixel, input) {
         const { settings, owner, clock, size, still, contact } = input;
-        if (settings.type !== "custom") {
+        if (typeof settings === "string") {
           throw new Error("Expected custom material settings");
         }
         boundary.run(() =>

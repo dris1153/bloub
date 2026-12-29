@@ -7,7 +7,6 @@ import { SliderField } from "@/components/ui/slider";
 import { SwitchField } from "@/components/ui/switch";
 import { minSize } from "@/constants";
 import { localized, useText } from "@/i18n";
-import { presetMaterial } from "@/settings";
 import { useTheme } from "@/theme";
 
 import { Demo, DemoButton, ExampleCode, Toolbar } from "../demo";
@@ -17,9 +16,8 @@ const materialSize = 180;
 function MaterialDemo() {
   const t = useText();
   const theme = useTheme();
-  const [finish, setFinish] = useState<MaterialId>(DEFAULT_MATERIAL);
+  const [material, setMaterial] = useState<MaterialId>(DEFAULT_MATERIAL);
   const [size, setSize] = useState(materialSize);
-  const [brush, setBrush] = useState(true);
   const [follow, setFollow] = useState(true);
 
   const options: BloubBotProps = {
@@ -28,7 +26,7 @@ function MaterialDemo() {
     color: "ink",
     theme,
     size,
-    material: presetMaterial(finish, brush),
+    material,
     follow,
   };
 
@@ -43,7 +41,7 @@ function MaterialDemo() {
       >
         <Toolbar role="group" aria-label={t.material}>
           {MATERIALS.map((id) => (
-            <DemoButton key={id} aria-pressed={id === finish} onClick={() => setFinish(id)}>
+            <DemoButton key={id} aria-pressed={id === material} onClick={() => setMaterial(id)}>
               {id}
             </DemoButton>
           ))}
@@ -59,15 +57,7 @@ function MaterialDemo() {
           onValueChange={setSize}
         />
 
-        <Toolbar className="gap-x-4">
-          <SwitchField label={t.follow} checked={follow} onCheckedChange={setFollow} />
-          <SwitchField
-            label={t.brush}
-            disabled={finish !== "plush"}
-            checked={finish === "plush" && brush}
-            onCheckedChange={setBrush}
-          />
-        </Toolbar>
+        <SwitchField label={t.follow} checked={follow} onCheckedChange={setFollow} />
       </Demo>
 
       <ExampleCode options={options} />
