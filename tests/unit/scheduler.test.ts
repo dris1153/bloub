@@ -62,3 +62,18 @@ test("a late or reset pacer draws at once and does not burst afterwards", () => 
   expect(pacer.due(5000, 10)).toBe(true);
   expect(pacer.due(5016, 10)).toBe(false);
 });
+
+test("a limit that comes back counts from the last frame drawn without it", () => {
+  const pacer = createPacer();
+  pacer.due(100, 10);
+  pacer.due(250, undefined);
+  expect(pacer.due(267, 10)).toBe(false);
+  expect(pacer.due(350, 10)).toBe(true);
+});
+
+test("a raised limit does not draw two frames back to back", () => {
+  const pacer = createPacer();
+  pacer.due(100, 10);
+  expect(pacer.due(150, 30)).toBe(true);
+  expect(pacer.due(167, 30)).toBe(false);
+});
