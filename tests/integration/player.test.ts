@@ -114,3 +114,32 @@ test("a touch that begins and ends between frames reaches the material exactly o
   expect(drawBody.mock.calls[0]![0].contact).toEqual({ x: 0, y: 0, pressed: true });
   expect(drawBody.mock.calls[1]![0].contact).toBeNull();
 });
+
+test("only playing plush reserves single-finger drags and keeps pinch zoom", async () => {
+  const avatar = await mount({ material: "plush", paused: false });
+  const { style } = avatar.canvas;
+  expect(style.touchAction).toBe("pinch-zoom");
+
+  avatar.update({ material: "plush", paused: true });
+  expect(style.touchAction).toBe("");
+  avatar.update({ material: "plush" });
+  expect(style.touchAction).toBe("pinch-zoom");
+
+  const material = defineMaterial({ contact: true, drawBody: vi.fn() });
+  avatar.update({ material });
+  expect(style.touchAction).toBe("");
+  avatar.update({ material: "plush" });
+  expect(style.touchAction).toBe("pinch-zoom");
+  avatar.destroy();
+  expect(style.touchAction).toBe("");
+});
+
+test("plush respects the canvas owner's touch policy", async () => {
+  const avatar = await mount({ material: "plush" });
+  const { style } = avatar.canvas;
+  style.touchAction = "pan-y";
+  avatar.update({ material: "plush" });
+  expect(style.touchAction).toBe("pan-y");
+  avatar.destroy();
+  expect(style.touchAction).toBe("pan-y");
+});

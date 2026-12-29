@@ -140,9 +140,9 @@ function createSelection(device: DeviceConnection, listener: SelectionListener) 
     get drawable() {
       return selected() !== undefined;
     },
-    get contact() {
-      const choice = selected();
-      return choice !== undefined && usesContact(choice.settings);
+    get contactMaterial() {
+      const settings = selected()?.settings;
+      return settings && usesContact(settings) ? settings : undefined;
     },
     select,
     draw,
