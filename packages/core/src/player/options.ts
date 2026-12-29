@@ -10,8 +10,8 @@ import { DEFAULT_SHAPE, resolveShape } from "../catalog/shapes.js";
 import type { AvatarColors } from "../drawing.js";
 import type { Face } from "../geometry/face.js";
 import type { FittedShape } from "../geometry/shape.js";
-import type { ResolvedMaterial } from "../materials/index.js";
-import { DEFAULT_MATERIAL, resolveMaterial, sameMaterial } from "../materials/index.js";
+import type { MaterialValue } from "../materials/custom.js";
+import { DEFAULT_MATERIAL, isValidMaterial, sameMaterial } from "../materials/index.js";
 import type { Clip } from "../states/define.js";
 import { DEFAULT_STATE, resolveState } from "../states/index.js";
 import type { StateValue } from "../states/index.js";
@@ -47,7 +47,7 @@ interface Scene {
   readonly shape: FittedShape;
   readonly face: Face;
   readonly colors: AvatarColors;
-  readonly material: ResolvedMaterial;
+  readonly material: MaterialValue;
   readonly size: number;
   readonly paused: boolean;
   readonly follow: boolean;
@@ -84,11 +84,10 @@ function resolveScene(options: AvatarOptions, previous?: Scene): Scene {
   checkNumber(size, "size", Number.MIN_VALUE);
   const body = resolveShape(shape);
   const rest = resolveExpression(expression);
-  const finish = resolveMaterial(material);
   if (!rest) {
     throw new TypeError("Invalid expression");
   }
-  if (!finish) {
+  if (!isValidMaterial(material)) {
     throw new TypeError("Invalid material");
   }
   const colors = resolveColor(color === undefined ? body.color : color, theme);
@@ -104,7 +103,7 @@ function resolveScene(options: AvatarOptions, previous?: Scene): Scene {
     targetState: state,
     shape: body.shape,
     face: sameFace ? previous.face : face,
-    material: previous && sameMaterial(previous.material, finish) ? previous.material : finish,
+    material: previous && sameMaterial(previous.material, material) ? previous.material : material,
     colors: previous && sameColors(previous.colors, colors) ? previous.colors : colors,
     size,
     paused,

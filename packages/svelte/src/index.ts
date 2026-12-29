@@ -63,6 +63,5 @@ export type {
   Paint,
   AvatarHandle,
   MaterialId,
-  PlushOptions,
   RenderStatus,
 } from "@meowsora/bloub-core/player";

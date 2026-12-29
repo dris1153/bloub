@@ -37,7 +37,6 @@ const player: Section[] = [
   { id: "level", anchor: "speech", types: "SpeechTiming" },
   { id: "render", types: "RenderStatus" },
   { id: "materials", values: "MATERIALS DEFAULT_MATERIAL", types: "MaterialId MaterialValue" },
-  { id: "materials", anchor: "brushing", types: "PlushOptions" },
   {
     id: "define-material",
     values: "defineMaterial",

@@ -255,14 +255,7 @@ function createBrushes() {
   const brushes = new WeakMap<object, ReturnType<typeof createBrush>>();
 
   return (input: SurfaceInput, scene: Transform) => {
-    const { owner, settings } = input;
-    if (settings.type !== "plush") {
-      throw new Error("Expected plush settings");
-    }
-    if (!settings.brush) {
-      brushes.delete(owner);
-      return IDLE;
-    }
+    const { owner } = input;
     let sample = brushes.get(owner);
     if (!sample) {
       sample = createBrush();

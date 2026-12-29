@@ -1,6 +1,6 @@
 import type { AvatarColors, Frame } from "../drawing.js";
 import type { Point } from "../geometry/silhouette.js";
-import type { MaterialSettings } from "../material.js";
+import type { MaterialId } from "../material.js";
 import type { StateValue } from "../states/index.js";
 import type { Primitives } from "./primitives.js";
 
@@ -17,7 +17,7 @@ interface SurfaceBinding {
 
 /** Presentation data for a single draw. */
 interface SurfaceInput extends SurfaceBinding {
-  readonly settings: MaterialSettings | { readonly type: "custom"; readonly options: object };
+  readonly settings: MaterialId | { readonly options: object };
   /** Same optical size as expressionAt, in CSS pixels before device scaling. */
   readonly size: number;
   readonly clock: number;

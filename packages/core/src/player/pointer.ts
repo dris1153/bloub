@@ -1,5 +1,6 @@
 import { VIEW_EXTENT } from "../constants.js";
 import type { Point } from "../geometry/silhouette.js";
+import type { MaterialValue } from "../materials/custom.js";
 
 /** Scales pointer offsets from the center to ±SENSITIVITY / 2 at the canvas edges. */
 const SENSITIVITY = 1.7;
@@ -11,7 +12,8 @@ interface Position extends Point {
 /** Read layout once for gaze and contact, which use different coordinate scales. */
 function trackPointer(canvas: HTMLCanvasElement) {
   let tracking: AbortController | undefined;
-  let contactEnabled = false;
+  let contactMaterial: MaterialValue | undefined;
+  let ownsTouchAction = false;
   let gaze: Point | null = null;
   let position: Position | null = null;
   let tap: Position | null = null;
@@ -23,7 +25,7 @@ function trackPointer(canvas: HTMLCanvasElement) {
     if (!touch && (event.type === "pointerenter" || event.type === "pointermove")) {
       gaze = { x, y };
     }
-    if (!contactEnabled || !event.isPrimary) {
+    if (!contactMaterial || !event.isPrimary) {
       return;
     }
 
@@ -47,12 +49,30 @@ function trackPointer(canvas: HTMLCanvasElement) {
     }
   }
 
-  function start(contact: boolean) {
-    contactEnabled = contact;
-    if (!contact) {
+  /** Reserve one-finger drags for the coat while respecting the host's touch policy. */
+  function setContact(material?: MaterialValue) {
+    if (material === contactMaterial) {
+      return;
+    }
+    contactMaterial = material;
+    if (!material) {
       position = null;
       tap = null;
     }
+
+    const { style } = canvas;
+    if (ownsTouchAction && style.touchAction === "pinch-zoom") {
+      style.touchAction = "";
+    }
+    ownsTouchAction =
+      material === "plush" && !style.touchAction && getComputedStyle(canvas).touchAction === "auto";
+    if (ownsTouchAction) {
+      style.touchAction = "pinch-zoom";
+    }
+  }
+
+  function start(material: MaterialValue | undefined) {
+    setContact(material);
     if (tracking) {
       return;
     }
@@ -69,8 +89,7 @@ function trackPointer(canvas: HTMLCanvasElement) {
   function stop() {
     tracking?.abort();
     tracking = undefined;
-    position = null;
-    tap = null;
+    setContact();
     gaze = null;
   }
 

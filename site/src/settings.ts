@@ -33,7 +33,7 @@ interface Settings extends Preset {
   level: number | undefined;
   size: number;
   follow: boolean;
-  brush: boolean;
+  paused: boolean;
 }
 
 type Update = (patch: Partial<Settings>) => void;
@@ -52,14 +52,8 @@ const initialSettings: Settings = {
   size: previewSize,
   level: undefined,
   follow: true,
-  brush: true,
+  paused: false,
 };
-
-const brushedPlush = { type: "plush", brush: true } as const;
-
-function presetMaterial(material: MaterialId, brush: boolean) {
-  return material === "plush" && brush ? brushedPlush : material;
-}
 
 function supportsFollow(state: StateId) {
   return STATES.some((item) => item.id === state && item.follow);
@@ -70,12 +64,9 @@ function supportsLevel(state: StateId) {
 }
 
 function avatarOptions(settings: Settings): AvatarOptions {
-  const { brush, material, follow, ...rest } = settings;
-
   return {
-    ...rest,
-    material: presetMaterial(material, brush),
-    follow: follow && supportsFollow(rest.state),
+    ...settings,
+    follow: settings.follow && supportsFollow(settings.state),
   };
 }
 
@@ -94,13 +85,5 @@ function shuffled(current: Preset): Preset {
   };
 }
 
-export {
-  defaultPreset,
-  initialSettings,
-  avatarOptions,
-  presetMaterial,
-  shuffled,
-  supportsFollow,
-  supportsLevel,
-};
+export { defaultPreset, initialSettings, avatarOptions, shuffled, supportsFollow, supportsLevel };
 export type { Preset, Settings, Update };
