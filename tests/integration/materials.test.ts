@@ -156,6 +156,31 @@ test("a late plush import cannot replace a newer material", async () => {
   expect(release).not.toHaveBeenCalled();
 });
 
+test("plush fur moves under the pointer and settles with follow off", async () => {
+  const options = { material: "plush", state: "think", follow: false, size: 96 } as const;
+  const brushed = await mount({ ...options, paused: true });
+  const control = await mount({ ...options, paused: true });
+  const { canvas } = brushed;
+  const { left, top } = canvas.getBoundingClientRect();
+  const matchesControl = () => canvas.toDataURL() === control.canvas.toDataURL();
+
+  async function move(x: number) {
+    const point = { isPrimary: true, pointerType: "mouse", clientX: left + x, clientY: top + 48 };
+    canvas.dispatchEvent(new PointerEvent("pointermove", point));
+    await new Promise(requestAnimationFrame);
+  }
+
+  brushed.update(options);
+  control.update(options);
+  await move(36);
+  expect(matchesControl()).toBe(true);
+  await move(54);
+  expect(matchesControl()).toBe(false);
+
+  canvas.dispatchEvent(new PointerEvent("pointerleave", { isPrimary: true }));
+  await expect.poll(matchesControl, { timeout: 4000 }).toBe(true);
+});
+
 test("destroying another avatar during release keeps the device alive through cleanup", async () => {
   const other = await mount({ material: "flat" });
   const cleanup = vi.fn();
