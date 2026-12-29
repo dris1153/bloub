@@ -1,5 +1,33 @@
 type FrameListener = (ms: number) => void;
 
+/** Display timestamps jitter, so a frame this many milliseconds early still counts as due. */
+const EARLY_MS = 1;
+
+/** Pick the display frames to draw so that their average rate stays within a limit. */
+function createPacer() {
+  let slot = -Infinity;
+
+  return {
+    /** Whether the frame at `ms` should be drawn. Without a limit every frame is. */
+    due(ms: number, maxFps: number | undefined) {
+      if (maxFps === undefined) {
+        return true;
+      }
+      const interval = 1000 / maxFps;
+      if (ms + EARLY_MS < slot + interval) {
+        return false;
+      }
+      // Keep the cadence, unless it fell a whole frame behind.
+      slot = ms - slot < 2 * interval ? slot + interval : ms;
+      return true;
+    },
+    /** Make the next frame due. */
+    reset() {
+      slot = -Infinity;
+    },
+  };
+}
+
 // All avatars share the display's frame loop and keep their own playback clocks.
 let loop: ReturnType<typeof startLoop> | undefined;
 
@@ -45,4 +73,4 @@ function subscribeFrames(listener: FrameListener): () => void {
   };
 }
 
-export { subscribeFrames };
+export { createPacer, subscribeFrames };
