@@ -6,23 +6,28 @@ const EARLY_MS = 1;
 /** Pick the display frames to draw so that their average rate stays within a limit. */
 function createPacer() {
   let slot = -Infinity;
+  let drawn = -Infinity;
   let limit: number | undefined;
 
   return {
     /** Whether the frame at `ms` should be drawn. Without a limit every frame is. */
     due(ms: number, maxFps: number | undefined) {
       const interval = maxFps === undefined ? 0 : 1000 / maxFps;
-      if (maxFps !== undefined && ms + EARLY_MS < slot + interval) {
+      const steady = maxFps === limit;
+      // The schedule can lag behind the last draw, so a changed limit waits from the draw itself.
+      if (maxFps !== undefined && ms + EARLY_MS < (steady ? slot : drawn) + interval) {
         return false;
       }
       // Keep the cadence while the same limit runs on time. Otherwise count from this frame.
-      slot = maxFps === limit && ms - slot < 2 * interval ? slot + interval : ms;
+      slot = steady && ms - slot < 2 * interval ? slot + interval : ms;
+      drawn = ms;
       limit = maxFps;
       return true;
     },
     /** Make the next frame due. */
     reset() {
       slot = -Infinity;
+      drawn = -Infinity;
     },
   };
 }

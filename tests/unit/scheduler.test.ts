@@ -77,3 +77,11 @@ test("a raised limit does not draw two frames back to back", () => {
   expect(pacer.due(150, 30)).toBe(true);
   expect(pacer.due(167, 30)).toBe(false);
 });
+
+test("a changed limit waits from the last frame drawn, not from a schedule that lags", () => {
+  const pacer = createPacer();
+  pacer.due(100, 10);
+  pacer.due(283, 10);
+  expect(pacer.due(300, 30)).toBe(false);
+  expect(pacer.due(317, 30)).toBe(true);
+});
