@@ -1,6 +1,6 @@
 import MaterialDemo from "@/features/docs/examples/materials";
 
-Compare four materials on the same avatar. Drag across plush fur to comb it, or press to leave a dent.
+Choose a built-in material by its ID, for example `material="plush"` in React or `{ material: "plush" }` in Vanilla.
 
 <MaterialDemo locale={props.locale} client:visible />
 
@@ -23,4 +23,6 @@ Create your own finish with [defineMaterial](/docs/define-material/).
 
 ## Brushing [#brushing]
 
-`PlushOptions` defaults to `brush: false`. Pass `{ type: "plush", brush: true }` to comb the fur by dragging and leave a dent by pressing. Brushing works independently of [pointer tracking](/docs/gaze/#follow) and is exclusive to plush.
+Plush always supports brushing during playback. Drag across the fur to comb it or press to leave a dent. Turning off [pointer tracking](/docs/gaze/#follow) only stops the avatar from following the pointer.
+
+On touchscreens, drag with one finger to brush and pinch with two fingers to zoom. The player applies `touch-action: pinch-zoom` to the playing plush canvas by default and respects your own touch settings.

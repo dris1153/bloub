@@ -11,7 +11,10 @@ type RenderStatus = "ready" | "lost" | "unavailable" | "error";
 
 /** Appearance and animation definitions with playback controls. */
 interface AvatarOptions {
-  /** Choose a preset or custom material. Switching preserves playback. */
+  /**
+   * Choose a preset ID or a custom material. Switching preserves playback.
+   * Plush supports brushing independently of follow.
+   */
   material?: MaterialValue | undefined;
   /** Animation state. Defaults to idle. */
   state?: StateValue | undefined;

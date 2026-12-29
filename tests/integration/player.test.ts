@@ -131,3 +131,32 @@ test("maxFps limits redraws while playing without slowing or delaying anything e
   avatar.update({ material, size: 96, paused: true, maxFps: 0.1 });
   await expect.poll(() => drawBody.mock.lastCall?.[0].size, { timeout: 500 }).toBe(96);
 });
+
+test("only playing plush reserves single-finger drags and keeps pinch zoom", async () => {
+  const avatar = await mount({ material: "plush", paused: false });
+  const { style } = avatar.canvas;
+  expect(style.touchAction).toBe("pinch-zoom");
+
+  avatar.update({ material: "plush", paused: true });
+  expect(style.touchAction).toBe("");
+  avatar.update({ material: "plush" });
+  expect(style.touchAction).toBe("pinch-zoom");
+
+  const material = defineMaterial({ contact: true, drawBody: vi.fn() });
+  avatar.update({ material });
+  expect(style.touchAction).toBe("");
+  avatar.update({ material: "plush" });
+  expect(style.touchAction).toBe("pinch-zoom");
+  avatar.destroy();
+  expect(style.touchAction).toBe("");
+});
+
+test("plush respects the canvas owner's touch policy", async () => {
+  const avatar = await mount({ material: "plush" });
+  const { style } = avatar.canvas;
+  style.touchAction = "pan-y";
+  avatar.update({ material: "plush" });
+  expect(style.touchAction).toBe("pan-y");
+  avatar.destroy();
+  expect(style.touchAction).toBe("pan-y");
+});

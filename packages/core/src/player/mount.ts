@@ -142,8 +142,9 @@ function mountAvatar(canvas: HTMLCanvasElement, initial: AvatarOptions = {}): Mo
 
   function track() {
     const { paused, follow } = options.scene;
-    if (!paused && (follow || material.contact)) {
-      pointer.start(material.contact);
+    const { contactMaterial } = material;
+    if (!paused && (follow || contactMaterial)) {
+      pointer.start(contactMaterial);
     } else {
       pointer.stop();
     }
@@ -196,7 +197,7 @@ function mountAvatar(canvas: HTMLCanvasElement, initial: AvatarOptions = {}): Mo
     }
 
     const point = pointer.read(scene.follow && scene.state.follow);
-    const contact = material.contact;
+    const { contactMaterial } = material;
     // A gesture triggered by this frame's callbacks belongs to the next sample.
     const gesture = queuedGesture;
     queuedGesture = undefined;
@@ -215,7 +216,7 @@ function mountAvatar(canvas: HTMLCanvasElement, initial: AvatarOptions = {}): Mo
     } else if (result === "loading") {
       stop();
     } else if (result === "ready" && !destroyed) {
-      if (contact !== material.contact) {
+      if (contactMaterial !== material.contactMaterial) {
         track();
       }
       report("ready");

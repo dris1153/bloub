@@ -1,25 +1,11 @@
-import type { MaterialId, MaterialSettings } from "../material.js";
-import { checkFields } from "../validation.js";
+import type { MaterialId } from "../material.js";
 import type { SurfaceFactory } from "../webgl/surface.js";
 import { factoryOf } from "./custom.js";
-import type { CustomMaterial, MaterialValue } from "./custom.js";
+import type { MaterialValue } from "./custom.js";
 import { createFlat } from "./flat/index.js";
-
-type ResolvedMaterial = MaterialSettings | CustomMaterial;
 
 /** Default finish for avatars without a material selection. */
 const DEFAULT_MATERIAL = "flat";
-/** Reusable settings for the default finish. */
-const FLAT: MaterialSettings = { type: DEFAULT_MATERIAL };
-/** Stable settings let the player skip unchanged frames. Pointer contact defaults to off. */
-const PRESETS = {
-  flat: FLAT,
-  plush: { type: "plush", brush: false },
-  sticker: { type: "sticker" },
-  matrix: { type: "matrix" },
-} satisfies Record<MaterialId, MaterialSettings>;
-/** Plush finish with combing and pressing enabled. */
-const INTERACTIVE_PLUSH: MaterialSettings = { type: "plush", brush: true };
 
 /** Only optional finishes need a separate download. */
 const LOADERS = {
@@ -30,53 +16,39 @@ const LOADERS = {
 /** Reuse loaded code synchronously. GPU resources remain local to the device. */
 const factories = new Map<MaterialId, SurfaceFactory>();
 
-function resolveMaterial(value: MaterialValue): ResolvedMaterial | undefined {
+function isValidMaterial(value: MaterialValue) {
   if (typeof value === "string") {
-    return Object.hasOwn(PRESETS, value) ? PRESETS[value] : undefined;
+    return value === DEFAULT_MATERIAL || Object.hasOwn(LOADERS, value);
   }
-  if (value?.type === "custom" && typeof factoryOf(value) === "function") {
-    return value;
-  }
-  if (value?.type === "plush") {
-    checkFields(value, ["type", "brush"], "plush");
-    if (value.brush !== undefined && typeof value.brush !== "boolean") {
-      throw new TypeError("Expected a boolean for plush.brush");
-    }
-    return value.brush ? INTERACTIVE_PLUSH : PRESETS.plush;
-  }
-  return undefined;
+  return typeof factoryOf(value) === "function";
 }
 
-/** The player only needs to know whether to track surface contact. */
-function usesContact(settings: ResolvedMaterial) {
-  if (settings.type === "custom") {
-    return settings.contact;
-  }
-  return settings.type === "plush" && settings.brush;
+/** Plush always responds to the pointer. Custom materials opt in. */
+function usesContact(material: MaterialValue) {
+  return typeof material === "string" ? material === "plush" : material.contact;
 }
 
-function loadMaterial(settings: ResolvedMaterial): SurfaceFactory | Promise<SurfaceFactory> {
-  if (settings.type === "custom") {
-    return factoryOf(settings);
+function loadMaterial(material: MaterialValue): SurfaceFactory | Promise<SurfaceFactory> {
+  if (typeof material !== "string") {
+    return factoryOf(material);
   }
-  const { type } = settings;
-  if (type === "flat") {
+  if (material === DEFAULT_MATERIAL) {
     return createFlat;
   }
   return (
-    factories.get(type) ??
-    LOADERS[type]().then((factory) => {
-      factories.set(type, factory);
+    factories.get(material) ??
+    LOADERS[material]().then((factory) => {
+      factories.set(material, factory);
       return factory;
     })
   );
 }
 
-function sameMaterial(a: ResolvedMaterial, b: ResolvedMaterial) {
+function sameMaterial(a: MaterialValue, b: MaterialValue) {
   if (a === b) {
     return true;
   }
-  if (a.type !== "custom" || b.type !== "custom" || factoryOf(a) !== factoryOf(b)) {
+  if (typeof a === "string" || typeof b === "string" || factoryOf(a) !== factoryOf(b)) {
     return false;
   }
   const left = a.options;
@@ -86,5 +58,4 @@ function sameMaterial(a: ResolvedMaterial, b: ResolvedMaterial) {
   );
 }
 
-export type { ResolvedMaterial };
-export { sameMaterial, DEFAULT_MATERIAL, FLAT, loadMaterial, resolveMaterial, usesContact };
+export { DEFAULT_MATERIAL, isValidMaterial, loadMaterial, sameMaterial, usesContact };
