@@ -20,7 +20,7 @@ function isValidMaterial(value: MaterialValue) {
   if (typeof value === "string") {
     return value === DEFAULT_MATERIAL || Object.hasOwn(LOADERS, value);
   }
-  return value?.type === "custom" && typeof factoryOf(value) === "function";
+  return typeof factoryOf(value) === "function";
 }
 
 /** Plush always responds to the pointer. Custom materials opt in. */

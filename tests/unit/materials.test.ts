@@ -1,7 +1,7 @@
 import { expect, expectTypeOf, test } from "vitest";
 
 import { usesContact } from "../../packages/core/src/materials/index.js";
-import { MATERIALS } from "../../packages/core/src/player/index.js";
+import { defineMaterial, MATERIALS } from "../../packages/core/src/player/index.js";
 import type { MaterialValue } from "../../packages/core/src/player/index.js";
 import { resolveOptions } from "../../packages/core/src/player/options.js";
 
@@ -23,4 +23,19 @@ test("plush requires the material ID and rejects brush options", () => {
       "Invalid material",
     );
   }
+});
+
+test("custom materials use their private factory instead of a public type tag", () => {
+  const drawBody = () => undefined;
+  const tint = defineMaterial({ defaults: { strength: 1 }, drawBody });
+  for (const material of [defineMaterial({ drawBody }), tint, tint.with({ strength: 0.5 })]) {
+    expectTypeOf(material).not.toHaveProperty("type");
+    expect(material).not.toHaveProperty("type");
+    expect(resolveOptions({ material }).scene.material).toBe(material);
+  }
+
+  const material = { type: "custom", name: "tint", contact: false, options: {} };
+  expect(() => Reflect.apply(resolveOptions, undefined, [{ material }])).toThrow(
+    "Invalid material",
+  );
 });

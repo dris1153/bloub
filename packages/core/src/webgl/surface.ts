@@ -17,7 +17,7 @@ interface SurfaceBinding {
 
 /** Presentation data for a single draw. */
 interface SurfaceInput extends SurfaceBinding {
-  readonly settings: MaterialId | { readonly type: "custom"; readonly options: object };
+  readonly settings: MaterialId | { readonly options: object };
   /** Same optical size as expressionAt, in CSS pixels before device scaling. */
   readonly size: number;
   readonly clock: number;

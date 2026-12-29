@@ -61,7 +61,6 @@ type MaterialDefinition<P extends object = never> = [P] extends [never]
   : MaterialSource<P> & { readonly defaults: P };
 
 interface CustomMaterial {
-  readonly type: "custom";
   readonly name: string;
   readonly options: object;
   readonly contact: boolean;
@@ -187,7 +186,7 @@ function defineMaterial<P extends object>(
     throw new TypeError("Expected exactly one material function, drawBody or create");
   }
   const factory = customFactory(drawBody ? () => ({ drawBody }) : create);
-  const base = { type: "custom", name, contact, [FACTORY]: factory } as const;
+  const base = { name, contact, [FACTORY]: factory };
   if (defaults === undefined) {
     return Object.freeze({ ...base, options: Object.freeze({}) });
   }
@@ -208,7 +207,7 @@ function defineMaterial<P extends object>(
 }
 
 function factoryOf(material: CustomMaterial) {
-  return material[FACTORY];
+  return material?.[FACTORY];
 }
 
 export { defineMaterial, factoryOf };
